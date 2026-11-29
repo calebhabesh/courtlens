@@ -47,6 +47,7 @@ import {
 import { normalizedColumn, normalizedSortMetric } from "@/lib/stats-query";
 import { formatDate } from "@/lib/format-date";
 import type { MetricHint } from "@/lib/stats-glossary";
+import { withDirection } from "@/lib/direction";
 import { StatsHeaderTip, type HeaderTip } from "./stats-header-tip";
 import { DarkoSourceLink } from "./darko-source-link";
 import type { TrendTarget } from "./stats-trend-dialog";
@@ -493,9 +494,11 @@ export function WorkbenchPlayerExplorer({
     if (!cell || !column) { setHeaderTip(null); return; }
     if (headerTip?.key === column.key) return;
     const hint = metricHints[column.key];
+    // The scope's own direction covers columns without a catalog definition (TOV, PF, defensive ratings).
+    const lower = data.cohort?.good_directions?.[column.sortMetric] === "low" || data.cohort?.good_directions?.[column.key] === "low";
     const rect = cell.getBoundingClientRect();
     setHeaderTip({ key: column.key, label: column.label, name: hint?.name ?? column.tooltip ?? column.label,
-      description: hint?.description ?? null, x: rect.left + rect.width / 2, y: rect.top,
+      description: hint ? withDirection(hint.description, lower) : lower ? "Lower is better." : null, x: rect.left + rect.width / 2, y: rect.top,
       sortable: !catalog?.stats_sort_fields || catalog.stats_sort_fields.includes(column.sortMetric) });
   };
 

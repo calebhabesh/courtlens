@@ -254,6 +254,8 @@ function Comparison({ playerId, season, name, who, games, first, last, stats, mo
   const runs = groupRuns(stats).map((run, index, all) => ({ ...run, start: all.slice(0, index).reduce((n, r) => n + r.span, 0) }));
   const verdicts = useMemo(() => new Map(stats.map(stat => [stat.key, stretchVerdict(games, stat, last.length, mode)])), [games, stats, last.length, mode]);
   const judged = [...verdicts.values()].some(Boolean);
+  // Gold for a drop in turnovers or fouls reads wrong unless the legend says which way they run.
+  const lowerShown = stats.filter(stat => stat.lowerBetter).map(stat => stat.label);
   const before = contextSummary(first, context, defence), now = contextSummary(last, context, defence);
   const rank = (value: number | null) => value === null ? "—" : value.toFixed(1);
   const record = (s: typeof now) => s.wins + s.losses ? `${s.wins}–${s.losses}` : "—";
@@ -309,7 +311,7 @@ function Comparison({ playerId, season, name, who, games, first, last, stats, mo
     </div>
     {/* Follow-up 34: one short line. */}
     <p className="lg-coverage">{judged
-      ? <><span className="lg-phrase"><span className="lg-key" data-tone="up">Gold:</span> better</span> · <span className="lg-phrase"><span className="lg-key" data-tone="down">Blue:</span> worse</span> · <span className="lg-phrase"><span className="lg-key">Grey:</span> his usual range</span><span className="lg-phrase lg-key-line"><span className="lg-extreme lg-extreme-inline" aria-hidden="true" /><span className="sr-only">Dot</span>: his best or worst {last.length}-game stretch this season</span></>
+      ? <><span className="lg-phrase"><span className="lg-key" data-tone="up">Gold:</span> better</span> · <span className="lg-phrase"><span className="lg-key" data-tone="down">Blue:</span> worse</span> · <span className="lg-phrase"><span className="lg-key">Grey:</span> his usual range</span>{lowerShown.length > 0 && <> · <span className="lg-phrase">lower is better for {lowerShown.join(" and ")}</span></>}<span className="lg-phrase lg-key-line"><span className="lg-extreme lg-extreme-inline" aria-hidden="true" /><span className="sr-only">Dot</span>: his best or worst {last.length}-game stretch this season</span></>
       : <span className="lg-phrase">Too few {last.length}-game stretches to judge</span>}
       {partial.map(note => <span key={note}> · <span className="lg-phrase">{note}</span></span>)}</p>
     <div className="lg-wordmark"><CourtLensLockup height={16} /></div>

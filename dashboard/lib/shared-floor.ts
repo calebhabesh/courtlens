@@ -103,7 +103,7 @@ export const SHIFT_STATS: ShiftStat[] = [
   { key: "pts", label: "PTS", title: "Points per 75 possessions", metric: "points_per_100", scale: 0.75, digits: 1 },
   { key: "ast", label: "AST", title: "Assists per 75 possessions", metric: "ast_per_100", scale: 0.75, digits: 1 },
   { key: "reb", label: "REB", title: "Rebounds per 75 possessions (offensive per offensive, defensive per defensive possession)", metric: "reb_per_100", scale: 0.75, digits: 1 },
-  { key: "tov", label: "TOV", title: "Turnovers per 75 possessions", metric: "tov_per_100", scale: 0.75, digits: 1 },
+  { key: "tov", label: "TOV", title: "Turnovers per 75 possessions. Lower is better.", metric: "tov_per_100", scale: 0.75, digits: 1 },
   { key: "fta", label: "FTA", title: "Free-throw attempts per 75 possessions", metric: "fta_per_100", scale: 0.75, digits: 1 },
   { key: "fga", label: "FGA", title: "Field-goal attempts per 75 possessions", metric: "fga_per_100", scale: 0.75, digits: 1 },
   { key: "3pa", label: "3PA", title: "Three-point attempts per 75 possessions", metric: "fg3a_per_100", scale: 0.75, digits: 1 },
@@ -113,7 +113,7 @@ export const SHIFT_STATS: ShiftStat[] = [
   { key: "3p", label: "3P%", title: "Three-point percentage", metric: "fg3_pct", scale: 1, percent: true, digits: 1 },
   { key: "pm", label: "+/-", title: "Team net points per 75 possessions with the player on the floor", metric: "net_rating", scale: 0.75, digits: 1 },
   { key: "ortg", label: "ORTG", title: "Team points per 100 possessions with the player on the floor", metric: "offensive_rating", scale: 1, digits: 1 },
-  { key: "drtg", label: "DRTG", title: "Opponent points per 100 possessions with the player on the floor", metric: "defensive_rating", scale: 1, digits: 1 },
+  { key: "drtg", label: "DRTG", title: "Opponent points per 100 possessions with the player on the floor. Lower is better.", metric: "defensive_rating", scale: 1, digits: 1 },
 ];
 // the reference site's nine, ordered so each group label spans one run of columns.
 export const DEFAULT_SHIFT_STATS = ["usg", "pts", "ast", "reb", "tov", "fta", "ts", "3p", "pm"];

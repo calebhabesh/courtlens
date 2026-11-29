@@ -1,4 +1,5 @@
 import type { MetricDefinition } from "./types";
+import { withDirection } from "./direction";
 
 /**
  * Glossary copy: standard definitions in readable prose for the metric catalog. Presentation only: the catalog stays the
@@ -208,9 +209,14 @@ export function glossaryGroup(metric: MetricDefinition): GlossaryGroup {
 
 export type MetricHint = { name: string; description: string };
 
+/** The glossary definition, ending "Lower is better." where the catalog says so (TOV, PF, DRTG, opponent rates). */
+export function glossaryDefinition(metric: MetricDefinition): string {
+  return withDirection(glossaryPlain(metric), metric.good_direction === "low");
+}
+
 /** Header hover text for every catalog metric: full name and the glossary definition. */
 export function metricHints(metrics: MetricDefinition[]): Record<string, MetricHint> {
-  return Object.fromEntries(metrics.map(metric => [metric.key, { name: glossaryName(metric), description: glossaryPlain(metric) }]));
+  return Object.fromEntries(metrics.map(metric => [metric.key, { name: glossaryName(metric), description: glossaryDefinition(metric) }]));
 }
 
 export type GlossaryEntry = {
@@ -229,6 +235,6 @@ export function glossaryEntries(metrics: MetricDefinition[]): GlossaryEntry[] {
     const signature = `${metric.display_name}|${metric.formula}`;
     if (seen.has(signature)) return [];
     seen.add(signature);
-    return [{ key: metric.key, short: glossaryShortName(metric), name: glossaryName(metric), plain: glossaryPlain(metric), group: glossaryGroup(metric), metric }];
+    return [{ key: metric.key, short: glossaryShortName(metric), name: glossaryName(metric), plain: glossaryDefinition(metric), group: glossaryGroup(metric), metric }];
   }).sort((a, b) => a.short.localeCompare(b.short, "en", { numeric: true, sensitivity: "base" }));
 }

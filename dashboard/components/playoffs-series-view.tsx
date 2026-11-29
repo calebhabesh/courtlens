@@ -14,6 +14,7 @@ import type { PlayerSeriesStats, PlayoffGameCard, PlayoffSeriesDetailResponse, T
 import { TeamLogo } from "./team-logo";
 import { GatedNote } from "./ui/gated-note";
 import { Icon } from "./ui/icon";
+import { withDirection } from "@/lib/direction";
 import { PageHeader } from "./ui/panel";
 import { SortHeader } from "./table-ui";
 import { ButtonLink, ButtonSummary, Segmented } from "./ui/kit";
@@ -147,6 +148,7 @@ function Trajectory({ detail, bestOf }: { detail: PlayoffSeriesDetailResponse; b
 function Bars({ title, icon, rows, detail, note }: { title: string; icon: "scale" | "chart-column"; rows: ComparisonBar[]; detail: PlayoffSeriesDetailResponse; note?: string }) {
   const id = `ps-${title.toLowerCase().replace(/\s+/g, "-")}`;
   const known = rows.some(row => row.team1 != null && row.team2 != null);
+  const lower = rows.filter(row => row.lowerIsBetter).map(row => row.label);
   return (
     <section className="player-glass ps-panel" aria-labelledby={id}>
       <header className="ps-panel-head">
@@ -169,7 +171,7 @@ function Bars({ title, icon, rows, detail, note }: { title: string; icon: "scale
               <tr key={row.key}>
                 <td className="ps-bars-track" data-side="left" style={{ ...teamVars(detail.team1.team_id, detail.season), "--fill": row.fill1 } as CSSProperties}><i className={row.better === "team1" ? "is-better" : ""} /></td>
                 <td className={`ps-bars-value ${row.better === "team1" ? "is-better" : ""}`} style={teamVars(detail.team1.team_id, detail.season)}>{row.format(row.team1)}</td>
-                <th scope="row">{row.label}</th>
+                <th scope="row" title={withDirection(row.label, row.lowerIsBetter)}>{row.label}</th>
                 <td className={`ps-bars-value ${row.better === "team2" ? "is-better" : ""}`} style={teamVars(detail.team2.team_id, detail.season)}>{row.format(row.team2)}</td>
                 <td className="ps-bars-track" data-side="right" style={{ ...teamVars(detail.team2.team_id, detail.season), "--fill": row.fill2 } as CSSProperties}><i className={row.better === "team2" ? "is-better" : ""} /></td>
               </tr>
@@ -177,6 +179,8 @@ function Bars({ title, icon, rows, detail, note }: { title: string; icon: "scale
           </tbody>
         </table>
       ) : <p className="player-open-empty">Box scores start in 1983-84; this series has game scores only.</p>}
+      {/* Under the bars, so the measure names stay plain; the longer bar is always the better side. */}
+      {known && lower.length > 0 && <p className="ps-bars-note">The longer bar is the better side. Lower is better for {lower.join(" and ")}.</p>}
     </section>
   );
 }

@@ -18,6 +18,7 @@ import { PageHeader } from "./ui/panel";
 import { IconButton, MenuTrigger, Segmented, Select } from "./ui/kit";
 import { Icon } from "./ui/icon";
 import { formatDate } from "@/lib/format-date";
+import { withDirection } from "@/lib/direction";
 import type { WorkbenchCatalog } from "@/lib/types";
 import {
   ALL_COLUMNS, LUCK_SHARES, TEAM_VIEWS, VENUES, WINDOWS, columnRanks, formatValue, getTeamSixFactors, luckLabel, sortTeams, viewColumns, withStandings,
@@ -26,6 +27,14 @@ import {
 import { scopeFromQuery, teamHref } from "@/lib/entity-links";
 
 const PHASES = [{ value: "regular_season", label: "Regular Season" }, { value: "playoffs", label: "Playoffs" }] as const;
+/** Which columns run the other way, in plain words: ranks already put the best at #1, but a raw DRTG reads as "more is better". */
+const LOWER_BETTER_NOTE: Record<TeamView, string> = {
+  overall: " DRTG counts points allowed, so lower is better.",
+  offense: " Lower is better for TOV.",
+  defense: " DRTG and opponent TS%, FTr, 3PA and 3P% count what was allowed, so lower is better.",
+  standings: "",
+  scoring: " Lower is better for points allowed.",
+};
 const DEFAULT_SORT: Record<TeamView, string> = { overall: "net", offense: "off", defense: "def", standings: "seed", scoring: "pts_fb" };
 const VIEW_OPTIONS: { value: TeamView; label: string; title: string }[] = [
   { value: "overall", label: "Overall", title: "Ratings and six factors" },
@@ -187,7 +196,7 @@ export function TeamsSixFactorView({ catalog }: { catalog: WorkbenchCatalog | nu
               <tr className="stats-header-tier-2">
                 {/* the reference site: the search field sits in the pinned team column, as on Stats. */}
                 <th scope="col" className="pinned-col teams-name teams-name-search"><span className="sr-only">Rank and team</span>{searchField}</th>
-                {TEAM_VIEWS[view].flatMap((group, index) => group.columns.map((column, position) => <SortHeader key={column.key} label={column.label} metric={column.key} description={column.title}
+                {TEAM_VIEWS[view].flatMap((group, index) => group.columns.map((column, position) => <SortHeader key={column.key} label={column.label} metric={column.key} description={withDirection(column.title, !column.higherBetter && !column.unranked)}
                   active={sortKey === column.key} direction={sortDir} onSort={sort} className={`num ${index > 0 && position === 0 ? "group-start" : ""}`} />))}
               </tr>
             </thead>
@@ -219,6 +228,7 @@ export function TeamsSixFactorView({ catalog }: { catalog: WorkbenchCatalog | nu
       {view === "scoring"
         ? "Scored points per 100 possessions and allowed points per 100 opponent possessions (Totals: points), from NBA Stats season totals; Pace is possessions per 48 minutes."
         : "Points per 100 possessions against league average; positive is better on both ends, and each side's three terms add up to OFF or DEF exactly."}
+      {LOWER_BETTER_NOTE[view]}
       {conference ? ` Ranks are within the ${conference} Conference.` : ""}{query ? " Searching keeps every team's rank." : ""}
       {view === "standings" ? " Seed, W–L, GB, L10 and Strk cover every game in scope; Adj Net = Net + SOS." : ""}
       {venue ? ` ${venueLabel} games only, against the league average over every game.` : ""}

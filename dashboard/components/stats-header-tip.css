@@ -1,0 +1,12 @@
+/* A column hint above a table header (Stats, WOWY): abbreviation, full name, definition. Fixed to
+   the viewport through a portal, so a scrolling or clipped table never cuts it off. */
+@layer pages {
+  .stats-header-tip { position: fixed; z-index: var(--z-tooltip); left: var(--tip-x); top: var(--tip-y); transform: translate(-50%, calc(-100% - var(--space-2))); display: grid; gap: var(--space-1); max-width: 280px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-surface-0); box-shadow: var(--shadow-2); color: var(--color-text); font-size: var(--text-xs); line-height: var(--text-xs-lh); pointer-events: none; }
+  .stats-header-tip strong { font-size: var(--text-sm); }
+  .stats-header-tip .stats-header-tip-name { color: var(--color-text); font-weight: 600; }
+  .stats-header-tip span { color: var(--color-text-secondary); }
+  .stats-header-tip em { color: var(--color-text); }
+  .stats-header-tip.is-interactive { pointer-events: auto; }
+  .stats-header-tip.is-interactive::after { content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: var(--space-2); }
+  .stats-header-tip { animation: chart-crossfade var(--dur-fast) var(--ease-out); }
+}

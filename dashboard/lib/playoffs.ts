@@ -286,6 +286,8 @@ export interface ComparisonBar {
   fill1: number;
   fill2: number;
   better: "team1" | "team2" | null;
+  /** The smaller value is the better one (DRTG, TOV%), said under the label. */
+  lowerIsBetter: boolean;
   format: (value: number | null) => string;
 }
 
@@ -308,7 +310,7 @@ function bar(key: string, label: string, team1: number | null, team2: number | n
     }
   }
   const advantage = evaluateFactorAdvantage(team1, team2, lowerIsBetter);
-  return { key, label, team1, team2, fill1, fill2, better: advantage === "team1" || advantage === "team2" ? advantage : null, format };
+  return { key, label, team1, team2, fill1, fill2, better: advantage === "team1" || advantage === "team2" ? advantage : null, lowerIsBetter, format };
 }
 
 const rating = (value: number | null) => formatStat(value, 1);

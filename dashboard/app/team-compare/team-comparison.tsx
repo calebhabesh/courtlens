@@ -20,6 +20,7 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { DataDetails } from "@/components/ui/data-details";
 import { Drawer } from "@/components/ui/drawer";
 import { Checkbox } from "@/components/ui/checkbox";
+import { withDirection } from "@/lib/direction";
 import { SearchField } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { Button, IconButton, Select, Segmented } from "@/components/ui/kit";
@@ -725,7 +726,8 @@ function TeamStats({ a, b, selectedKeys }: { a: TeamSide; b: TeamSide; selectedK
       </span>
     </td>;
   };
-  return <table className="tc-stats" aria-label="Team statistics">
+  const lower = specs.some(spec => spec.lowBetter && !spec.neutral);
+  return <><table className="tc-stats" aria-label="Team statistics">
     <thead className="sr-only"><tr><th>{teamName(a)}</th><th>Metric</th><th>{teamName(b)}</th></tr></thead>
     <tbody className="tc-fade">
       {specs.map((spec, index) => {
@@ -738,11 +740,14 @@ function TeamStats({ a, b, selectedKeys }: { a: TeamSide; b: TeamSide; selectedK
           {showGroup && <tr className="tc-stats-group"><th colSpan={3} scope="colgroup">{spec.group}</th></tr>}
           <tr>
             {cell(a, "a", spec, valA, leader === "a")}
-            <th scope="row">{spec.label}</th>
+            <th scope="row" title={withDirection(spec.label, Boolean(spec.lowBetter && !spec.neutral))}>{spec.label}</th>
             {cell(b, "b", spec, valB, leader === "b")}
           </tr>
         </Fragment>;
       })}
     </tbody>
-  </table>;
+  </table>
+  {/* The direction key sits under the table, so the stat names stay plain. */}
+  {lower && <p className="tc-coverage">The highlighted side is the better one. Lower is better for defensive rating, turnovers and what opponents get: points, shots, offensive rebounds and free throws.</p>}
+  </>;
 }

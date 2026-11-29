@@ -6,6 +6,7 @@ import { Icon } from "./ui/icon";
 import { PageHeader } from "./ui/panel";
 import { ButtonLink, ButtonSummary } from "./ui/kit";
 import { formatDate } from "@/lib/format-date";
+import { withDirection } from "@/lib/direction";
 import { ALL_COLUMNS, TEAM_VIEWS, columnRanks, formatValue, standingGroup, type SixFactorTeam, type SixFactorsResponse, type TeamColumnGroup, type TeamView } from "@/lib/team-six-factors";
 import { NetTrend } from "./team-trend";
 import { RosterAllocationView, type RosterAllocationViewProps } from "./roster-allocation-view";
@@ -35,7 +36,7 @@ function TeamRowsGrid({ label, groups, lead, rows, className }: {
           <tr className="player-ref-grid-tier-2">
             <td className="player-ref-grid-lead" />
             {groups.flatMap((group, index) => group.columns.map((entry, position) =>
-              <th key={entry.key} scope="col" title={entry.title} className={index > 0 && position === 0 ? "group-start" : undefined}>{entry.label}</th>))}
+              <th key={entry.key} scope="col" title={withDirection(entry.title, !entry.higherBetter && !entry.unranked)} className={index > 0 && position === 0 ? "group-start" : undefined}>{entry.label}</th>))}
           </tr>
         </thead>
         <tbody>
@@ -132,6 +133,13 @@ const RANK_TILES: { label: string; key: string; view: TeamView; neutral?: boolea
   { label: "Transition D", key: "opp_pts_fb", view: "scoring" },
   { label: "Paint D", key: "opp_pts_paint", view: "scoring" },
 ];
+/** A rank tile's hover text: what the stat is, which way is better, and where the tile leads. */
+function tileTitle(key: string): string {
+  const spec = column(key);
+  const text = withDirection(spec.title, !spec.higherBetter);
+  return `${/[.!?]$/.test(text) ? text : `${text}.`} Open the Teams table sorted by it.`;
+}
+
 /** What the ranked value is, under it: "ORTG 117.0", "18.1 / 100", "11.7 opp / 100", "101.0 poss / 48". */
 function rankCaption(key: string, value: number | null): string {
   const spec = column(key);
@@ -161,7 +169,7 @@ export function TeamRankStrip({ data, team, teamsHref }: { data: SixFactorsRespo
   return <section className="team-ranks" aria-label={`League ranks of ${count} teams`}>
     <ul className="team-ranks-list">
       {tiles.map(tile => <li key={tile.key}>
-        <Link className="team-rank-tile" href={href(tile)} prefetch={false} data-tone={tone(tile)} title={`${column(tile.key).title}. Open the Teams table sorted by it.`}>
+        <Link className="team-rank-tile" href={href(tile)} prefetch={false} data-tone={tone(tile)} title={tileTitle(tile.key)}>
           <span className="team-rank-label">{tile.label}</span>
           <strong className="team-rank-value">#{tile.rank}<small>of {count}</small></strong>
           <span className="team-rank-caption">{rankCaption(tile.key, tile.value)}</span>

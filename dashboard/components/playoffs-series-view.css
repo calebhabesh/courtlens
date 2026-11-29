@@ -127,7 +127,7 @@
   .ps-impact-text span { font-size: var(--text-xs); line-height: var(--text-xs-lh); font-weight: 700; font-variant-numeric: tabular-nums; }
   .ps-impact-text .is-good { color: var(--color-positive); }
   .ps-impact-text .is-bad { color: var(--color-negative); }
-  .ps-impact-note { margin: 0; color: var(--color-on-bg-tertiary); font-size: var(--text-xs); line-height: var(--text-xs-lh); }
+  .ps-impact-note, .ps-bars-note { margin: 0; color: var(--color-on-bg-tertiary); font-size: var(--text-xs); line-height: var(--text-xs-lh); }
 
   @media (width < 900px) {
     .ps-pair { grid-template-columns: minmax(0, 1fr); }
