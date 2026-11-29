@@ -75,6 +75,22 @@ describe("player reference sections", () => {
     const note = within(table).getByText("Signed a contract extension");
     expect(note.closest("tr")?.textContent?.startsWith("2024-25")).toBe(true);
     expect(within(table).getByText(/Length and first season not reported/)).toBeTruthy();
+    // 2028-29 has no reported salary, so the contract's total would understate it: none is shown.
+    expect(cells[0].textContent).not.toContain("total");
+  });
+  it("totals a contract whose every season has one reported salary, with its AAV", () => {
+    const span = { start_season: "2026-27", end_season: "2028-29", end_basis: "current_contract" as const, signed_date: "2026-07-01", kind: "signing" as const,
+      length_stated: false, team_code: "TOR", description: "Signed 3-yr contract", current: true };
+    const contract = (reference.current_contract ?? []).map(row => row.season === "2028-29" ? { ...row, salary: "2200000" } : row);
+    render(<PlayerReferenceSections reference={{ ...reference, current_contract: contract, contract_spans: [span] }} />);
+    const table = screen.getByRole("table", { name: "Contract and salary history by season" });
+    const label = within(table).getAllByRole("cell").filter(cell => cell.classList.contains("player-contract-span"))[0];
+    expect(label.querySelector(".player-contract-span-value")?.textContent).toBe("$6.3M total · $2.1M AAV");
+    cleanup();
+    // A season listed once per team (a trade) could count twice: no total.
+    const traded = [...contract, { ...contract[0], team: "Boston Celtics", team_code: "BOS" }];
+    render(<PlayerReferenceSections reference={{ ...reference, current_contract: traded, contract_spans: [span] }} />);
+    expect(document.querySelector(".player-contract-span-value")).toBeNull();
   });
   it("links Wikipedia's terms, marks a signing Basketball-Reference does not list, and credits the article", () => {
     const url = "https://en.wikipedia.org/wiki/Example_Player";

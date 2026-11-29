@@ -10,6 +10,7 @@ const TEAM_ARTWORK = new Set(teamCatalog.teams.map(team => team.tricode));
 const BREF_ARTWORK: Record<string, string> = { BRK: "BKN", CHO: "CHA", PHO: "PHX" };
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 function money(value: string | null | undefined) { return value == null ? "—" : dollars.format(Number(value)); }
+const compactDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
 
 function Credit({ reference, anchor }: { reference: Reference; anchor: string }) {
   return <p className="player-reference-credit"><a href={`${reference.url}#${anchor}`} target="_blank" rel="noreferrer">{reference.source}</a> · As of {formatDate(reference.as_of)} · Career to date</p>;
@@ -141,9 +142,34 @@ function UnplacedNote({ signing }: { signing: UnplacedSigning }) {
   </span>;
 }
 
+/** A contract's value: the sum of its seasons' reported salaries, and that sum per season. */
+type SpanValue = { total: number; seasons: number };
+
+const seasonCount = (span: PlayerContractSpan) => Number(span.end_season.slice(0, 4)) - Number(span.start_season.slice(0, 4)) + 1;
+
+/**
+ * Totals a bracket only where every one of its seasons has exactly one reported salary: a missing
+ * salary would understate it, and a traded season listed once per team could count twice.
+ */
+function spanValue(span: PlayerContractSpan, salaries: PlayerSalary[]): SpanValue | null {
+  const seasons = seasonCount(span);
+  if (seasons < 1 || salaries.length !== seasons || new Set(salaries.map(row => row.season)).size !== seasons) return null;
+  if (salaries.some(row => row.salary == null || !Number.isFinite(Number(row.salary)))) return null;
+  return { total: salaries.reduce((sum, row) => sum + Number(row.salary), 0), seasons };
+}
+
+/** "$252.3M total · $50.5M AAV" under a contract's name; a one-season deal has no separate AAV. */
+function SpanValueLine({ value }: { value: SpanValue }) {
+  const title = `Sum of the ${value.seasons === 1 ? "season's reported salary" : `${value.seasons} seasons' reported salaries, option years included`}${value.seasons > 1 ? `; AAV is that total over ${value.seasons} seasons` : ""}`;
+  return <span className="player-contract-span-value" title={title}>
+    <strong>{compactDollars.format(value.total)}</strong> total{value.seasons > 1 && <> · {compactDollars.format(value.total / value.seasons)} AAV</>}
+  </span>;
+}
+
 /** One row's piece of a contract's bracket; the newest row of each contract carries its label. */
-function SpanCell({ span, edge, tone, unplaced }: {
+function SpanCell({ span, edge, tone, unplaced, value }: {
   span: PlayerContractSpan | undefined; edge: "top" | "middle" | "bottom" | "single" | null; tone: string | undefined; unplaced: UnplacedSigning[];
+  value?: SpanValue | null;
 }) {
   const notes = unplaced.map(signing => <UnplacedNote key={signing.signed_date} signing={signing} />);
   if (!span || !edge) return <td className="player-contract-span">{notes}</td>;
@@ -156,6 +182,7 @@ function SpanCell({ span, edge, tone, unplaced }: {
   return <td className="player-contract-span" data-tone={tone}>
     {label && <span className="player-contract-span-label" title={`${span.description} · signed ${formatDate(span.signed_date)}${basis ? ` · ${basis}` : ""}`}>
       <SigningName signing={span} current={span.current} />
+      {value && <SpanValueLine value={value} />}
       <small>{span.start_season === span.end_season ? span.start_season : `${span.start_season} to ${span.end_season}`} · signed {formatDate(span.signed_date)}<AddedFrom signing={span} /></small>
     </span>}
     {notes}
@@ -192,6 +219,7 @@ function ContractTable({ reference, contract, history, events }: {
     else unplaced.push(event);
   }
   const owners = rows.map(({ salary }) => spanFor(spans, salary));
+  const values = spans.map((span, index) => spanValue(span, rows.filter((_, i) => owners[i] === index).map(({ salary }) => salary)));
   const edgeOf = (i: number) => {
     if (owners[i] < 0) return null;
     const top = owners[i - 1] !== owners[i], bottom = owners[i + 1] !== owners[i];
@@ -246,7 +274,7 @@ function ContractTable({ reference, contract, history, events }: {
             return <tr key={`${current ? "c" : "h"}:${salary.season}:${salary.team_code}:${i}`}>
               <th scope="row" className="player-ref-grid-lead player-contract-season"
                 data-edge={edgeOf(i) ?? undefined} data-tone={tones.get(owners[i])}>{salary.season}</th>
-              <SpanCell span={spans[owners[i]]} edge={edgeOf(i)} tone={tones.get(owners[i])} unplaced={firstOfSeason ? unplacedSignings.filter(signing => signing.season === salary.season) : []} />
+              <SpanCell span={spans[owners[i]]} value={values[owners[i]]} edge={edgeOf(i)} tone={tones.get(owners[i])} unplaced={firstOfSeason ? unplacedSignings.filter(signing => signing.season === salary.season) : []} />
               <td className="group-start player-contract-team"><SalaryTeam row={salary} /></td>
               {/* Terms sit under the current contract's salaries: the salary history never reports
                   them, and a played season's terms no longer apply. */}
@@ -318,7 +346,7 @@ export function PlayerReferenceSections({ reference }: { reference: Reference })
     {(contract.length > 0 || history.length > 0 || events.length > 0) && <section className="player-open-section player-reference player-glass" aria-label="Contracts">
       <header className="player-open-heading"><h2><Icon name="banknote" size={20} />Contracts</h2><span>Reported salaries · USD</span></header>
       <ContractTable reference={reference} contract={contract} history={history} events={events} />
-      <p className="player-reference-note">Seasons are bracketed by contract where its start and end are known: from Basketball-Reference&apos;s signing events, the CBA&apos;s fixed lengths (rookie scale, 10-day, Exhibit 10), and lengths, extensions or signings the player&apos;s Wikipedia article states where Basketball-Reference gives none. Where counting forward would run past the current contract (an extension that replaced an option year), the extensions are counted back from its last season, never so far that one contract holds a raise the CBA does not allow; a salary rising more than that marks where a contract began. A signing whose start or end is still unknown is noted without a bracket, saying which is missing. Options are reported terms. &ldquo;Fully Guaranteed&rdquo; means the reported remaining guaranteed total equals those seasons&apos; salaries; otherwise a dash means unknown, and a salary without an option is not confirmed guaranteed. Cap shares use each season&apos;s official NBA salary cap release where retained, otherwise Basketball-Reference&apos;s salary cap history. Career earnings total reported salaries and may be incomplete; they are not verified cash earned. Events sit in the NBA season (July to June) of their date.</p>
+      <p className="player-reference-note">Seasons are bracketed by contract where its start and end are known: from Basketball-Reference&apos;s signing events, the CBA&apos;s fixed lengths (rookie scale, 10-day, Exhibit 10), and lengths, extensions or signings the player&apos;s Wikipedia article states where Basketball-Reference gives none. Where counting forward would run past the current contract (an extension that replaced an option year), the extensions are counted back from its last season, never so far that one contract holds a raise the CBA does not allow; a salary rising more than that marks where a contract began. A signing whose start or end is still unknown is noted without a bracket, saying which is missing. Options are reported terms. &ldquo;Fully Guaranteed&rdquo; means the reported remaining guaranteed total equals those seasons&apos; salaries; otherwise a dash means unknown, and a salary without an option is not confirmed guaranteed. Cap shares use each season&apos;s official NBA salary cap release where retained, otherwise Basketball-Reference&apos;s salary cap history. A contract&apos;s total sums its seasons&apos; reported salaries, option years included, and its AAV is that total over its seasons; neither is shown when a season&apos;s salary is missing or listed once per team. Career earnings total reported salaries and may be incomplete; they are not verified cash earned. Events sit in the NBA season (July to June) of their date.</p>
       <Credit reference={reference} anchor="all_contract" />
       {reference.contract_terms_source && <p className="player-reference-credit">
         <a href={reference.contract_terms_source.url} target="_blank" rel="noreferrer">Wikipedia: {reference.contract_terms_source.title}</a> (CC BY-SA 4.0) · Contract terms Basketball-Reference does not state · As of {formatDate(reference.contract_terms_source.as_of)}
