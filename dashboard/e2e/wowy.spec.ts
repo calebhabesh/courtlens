@@ -84,6 +84,12 @@ test("Added players are compared; Always on holds for every row; tabs swap the c
   // Each row shows its players: on first, the rest marked off.
   await expect(matrix.locator("tbody tr").nth(1).locator(".wowy-face[data-off]")).toHaveCount(1);
   await expect(matrix.getByRole("columnheader", { name: "Def" })).toBeVisible();
+  // Def runs the other way from Off: the headers stay plain labels, the card's footer and the header hint say so.
+  await expect(matrix.getByRole("columnheader", { name: "Def", exact: true })).toHaveText("Def");
+  await expect(page.locator(".wowy-card-foot")).toContainText("Def counts points allowed, so lower is better.");
+  await matrix.getByRole("columnheader", { name: "Def", exact: true }).hover();
+  await expect(page.getByRole("tooltip")).toContainText("Defensive rating");
+  await expect(page.getByRole("tooltip")).toContainText("Lower is better.");
   // A lineup cell opens the reference site's lineup composition.
   await matrix.locator("tbody tr").first().getByRole("button").click();
   const composition = page.getByRole("dialog", { name: "Lineup Composition" });
@@ -97,6 +103,7 @@ test("Added players are compared; Always on holds for every row; tabs swap the c
   await page.getByRole("radiogroup", { name: "Table view" }).getByRole("radio", { name: "Defense" }).click();
   await expect(page).toHaveURL(/tab=defense/);
   await expect(matrix.getByRole("columnheader", { name: "DREB%" })).toBeVisible();
+  await expect(page.locator(".wowy-card-foot")).toContainText("Lower is better for Def (points allowed), Opp eFG% and Opp FTr.");
   // Removing a player clears their role.
   await players.getByRole("button", { name: "Remove Fixture Guard" }).first().click();
   await expect(page).not.toHaveURL(/on=/);
@@ -138,6 +145,25 @@ test("A late response for an earlier combination cannot replace the current one"
   release();
   await page.waitForTimeout(250);
   await expect(matrix.locator("tbody tr")).toHaveCount(3);
+});
+
+test("A newly picked team shows the loading skeleton, never No stints, until its answer lands", async ({ page }) => {
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  let heldStarted = false;
+  // The no-team answer is "source blocked"; only the team's own answer is held back.
+  await mockWowy(page, async url => {
+    if (url.searchParams.get("team_id")) { heldStarted = true; await held; }
+  });
+  await openWorkbench(page, "/wowy");
+  await page.getByRole("dialog", { name: "Select Team" }).getByRole("button", { name: "Toronto Raptors" }).click();
+  await expect(page).toHaveURL(/team=TOR/);
+  await expect.poll(() => heldStarted).toBe(true);
+  await expect(page.getByRole("status", { name: "Loading WOWY" })).toBeVisible();
+  await expect(page.getByText(/No stints/)).toHaveCount(0);
+  release();
+  await expect(page.getByRole("region", { name: "Players" })).toContainText("Fixture Anchor");
+  await expect(page.getByRole("status", { name: "Loading WOWY" })).toHaveCount(0);
 });
 
 test("WOWY fits a phone without page overflow", async ({ page }) => {

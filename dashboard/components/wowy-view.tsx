@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode, type SyntheticEvent } from "react";
 import branding from "@/lib/team-branding.client.json";
 import { formatDate } from "@/lib/format-date";
+import { withDirection } from "@/lib/direction";
 import {
   CLOCK_OPTIONS, FILTER_KEYS, MAX_COMBO, TAB_COLUMNS, activeFilters, assignRole, fmt, getWowyCombos, readState, requestParams, roleOf, shortName, signed, tone,
   type ComboCell, type Role, type Tier, type TierMetric, type VsState, type WowyCombosResponse, type WowyColumn, type WowyState, type WowyTab,
@@ -27,6 +28,7 @@ import { Switch } from "./ui/switch";
 import { Tooltip } from "./ui/tooltip";
 import { Button, IconButton, RemovableChip, Segmented, Select } from "./ui/kit";
 import { PlayerLink } from "./entity-link";
+import { StatsHeaderTip, type HeaderTip } from "./stats-header-tip";
 
 const BLURB = "A team's on/off combinations by date, game clock, opponent and matchup";
 const TEAM_CATALOG = branding.teams;
@@ -197,17 +199,26 @@ function FiltersPanel({ data, state, season, set, vsRoster }: {
 }
 
 /** A column of the reference site's lineup table: a rating read against the league with a 3P% line, or a rate. */
-interface LineupColumn { key: string; label: string; title: string; column: WowyColumn; sub?: WowyColumn }
+interface LineupColumn { key: string; label: string; title: string; column: WowyColumn; sub?: WowyColumn; name?: string }
 
 function tabColumns(tab: WowyTab): LineupColumn[] {
   const find = (key: string) => [...TAB_COLUMNS.overview, ...TAB_COLUMNS.offense, ...TAB_COLUMNS.defense].find(c => c.key === key)!;
-  const off: LineupColumn = { key: "off", label: "Off", title: "Points scored per 100 possessions, its change against the league average, and 3P%", column: find("ortg"), sub: find("fg3_pct") };
-  const def: LineupColumn = { key: "def", label: "Def", title: "Points allowed per 100 possessions, its change against the league average, and opponent 3P%", column: find("drtg"), sub: find("opp_fg3_pct") };
+  const off: LineupColumn = { key: "off", label: "Off", name: "Offensive rating", title: "Points scored per 100 possessions, its change against the league average, and 3P%", column: find("ortg"), sub: find("fg3_pct") };
+  const def: LineupColumn = { key: "def", label: "Def", name: "Defensive rating", title: "Points allowed per 100 possessions, its change against the league average, and opponent 3P%", column: find("drtg"), sub: find("opp_fg3_pct") };
   if (tab === "overview") return [off, def];
   const factors = (set: WowyColumn[]) => set.filter(c => !c.delta && !c.key.endsWith("3a_rate")).map(c => ({ key: c.key, label: c.label, title: c.title, column: c }));
   if (tab === "expanded") return [off, def, ...factors(TAB_COLUMNS.expanded)];
   const lead = tab === "offense" ? off : def;
   return [lead, ...factors(TAB_COLUMNS[tab])];
+}
+
+const listed = (items: string[]) => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+/** The card footer's direction line: which shown columns are better when lower (Def always is). */
+function lowerNote(columns: LineupColumn[]): string {
+  const lower = columns.filter(c => c.column.better === "down").map(c => c.label);
+  if (lower.length === 1 && lower[0] === "Def") return "Def counts points allowed, so lower is better.";
+  return `Lower is better for ${listed(lower.map(label => label === "Def" ? "Def (points allowed)" : label))}.`;
 }
 
 /** A lineup photo: lit when on the floor, dimmed with the reference site's OFF label when not. */
@@ -247,6 +258,21 @@ function LineupTable({ data, state, season, summary }: { data: WowyCombosRespons
   const on = only?.find(c => c.present.length === 1), off = only?.find(c => c.present.length === 0);
   const diff = (a: number | null | undefined, b: number | null | undefined) => a != null && b != null ? a - b : null;
   const shift = data.shifts[0];
+  // Header hints as on Stats: the full name and definition, with the direction, above the hovered header.
+  const heads = [
+    { key: "min", label: "Min", name: "Minutes", description: "Minutes this mix of players was on the floor together." },
+    ...columns.map(c => ({ key: c.key, label: c.label, name: c.name ?? c.label, description: withDirection(c.title, c.column.better === "down") })),
+    { key: "net", label: "Net", name: "Net rating", description: "Offense minus defense, per 100 possessions. Higher is better." },
+  ];
+  const [tip, setTip] = useState<HeaderTip | null>(null);
+  const showTip = (event: SyntheticEvent<HTMLTableRowElement>) => {
+    const cell = (event.target as HTMLElement).closest<HTMLElement>("th[data-column]");
+    const head = heads.find(entry => entry.key === cell?.dataset.column);
+    if (!cell || !head) { setTip(null); return; }
+    if (tip?.key === head.key) return;
+    const rect = cell.getBoundingClientRect();
+    setTip({ ...head, sortable: false, x: rect.left + rect.width / 2, y: rect.top });
+  };
   return <section className="wowy-card" aria-label="WOWY combos" data-wide={state.tab === "overview" ? undefined : true}>
     <header className="wowy-card-head">
       <CourtLensLockup height={20} />
@@ -254,11 +280,9 @@ function LineupTable({ data, state, season, summary }: { data: WowyCombosRespons
     </header>
     <div className="wowy-card-scroll" role="region" aria-label="On/off combinations" tabIndex={0}>
       <table className="wowy-table">
-        <thead><tr>
+        <thead><tr onMouseOver={showTip} onMouseLeave={() => setTip(null)}>
           <th scope="col" className="wowy-lead"><span className="wowy-lead-label"><TeamLogo team={team} season={season} size={20} />Lineup</span></th>
-          <th scope="col" title="Minutes">Min</th>
-          {columns.map(c => <th key={c.key} scope="col" title={c.title}>{c.label}</th>)}
-          <th scope="col" title="Net rating: offense minus defense, per 100 possessions">Net</th>
+          {heads.map(head => <th key={head.key} scope="col" data-column={head.key}>{head.label}</th>)}
         </tr></thead>
         <tbody>
           {data.cells.map(cell => {
@@ -291,6 +315,12 @@ function LineupTable({ data, state, season, summary }: { data: WowyCombosRespons
         </tbody>
       </table>
     </div>
+    {/* The key to the colours and directions sits under the table, so its headers stay plain labels. */}
+    <footer className="wowy-card-foot">
+      <span><span className="wowy-key" data-tone="better">Gold</span> is better and <span className="wowy-key" data-tone="worse">blue</span> is worse.</span>
+      <span>{lowerNote(columns)}</span>
+    </footer>
+    <StatsHeaderTip tip={tip} />
     <Modal isOpen={open != null} onClose={() => setOpen(null)} title="Lineup Composition" className="wowy-composition-modal">
       {open && <Composition data={data} cell={open} order={dims} split={split} season={season} />}
     </Modal>
@@ -306,7 +336,7 @@ const interval = (i: { lower: number | null; upper: number | null; reason: strin
 function Stat({ label, title, value, change, better, plain }: {
   label: string; title?: string; value: number | null | undefined; change?: number | null; better?: "up" | "down"; plain?: string;
 }) {
-  return <div className="wowy-stat" title={title}>
+  return <div className="wowy-stat" title={title && withDirection(title, better === "down")}>
     <span className="wowy-stat-label">{label}</span>
     <strong data-tone={plain === undefined && better === undefined ? tone(value ?? null, "up") : undefined}>{plain ?? (better === undefined ? signed(value) : fmt(value))}</strong>
     {change !== undefined && <small data-tone={tone(change ?? null, better ?? null)}>{signed(change)}</small>}
@@ -342,10 +372,10 @@ function Composition({ data, cell, order, split, season }: { data: WowyCombosRes
     <div className="wowy-stat-row">
       <Stat label="Min" value={null} plain={Math.round(cell.minutes).toLocaleString("en-US")} />
       <Stat label="Net" title={interval(cell.net_interval)} value={cell.net_rating} />
-      <Stat label="Off" value={cell.offensive_rating} change={vs(cell.offensive_rating, rating)} better="up" />
-      <Stat label="Def" value={cell.defensive_rating} change={vs(cell.defensive_rating, rating)} better="down" />
-      <Stat label="O-3P%" value={f("fg3_pct")} change={vs(f("fg3_pct"), league.fg3_pct)} better="up" />
-      <Stat label="D-3P%" value={f("opp_fg3_pct")} change={vs(f("opp_fg3_pct"), league.fg3_pct)} better="down" />
+      <Stat label="Off" title="Points scored per 100 possessions, and its change against the league average" value={cell.offensive_rating} change={vs(cell.offensive_rating, rating)} better="up" />
+      <Stat label="Def" title="Points allowed per 100 possessions, and its change against the league average" value={cell.defensive_rating} change={vs(cell.defensive_rating, rating)} better="down" />
+      <Stat label="O-3P%" title="Three-point percentage" value={f("fg3_pct")} change={vs(f("fg3_pct"), league.fg3_pct)} better="up" />
+      <Stat label="D-3P%" title="Opponent three-point percentage" value={f("opp_fg3_pct")} change={vs(f("opp_fg3_pct"), league.fg3_pct)} better="down" />
     </div>
     <div className="wowy-composition-ends">
       <section aria-label="Offensive">
@@ -383,6 +413,7 @@ function Composition({ data, cell, order, split, season }: { data: WowyCombosRes
         </li>)}
       </ul>
     </section>}
+    <p className="wowy-composition-foot">Gold is better and blue is worse. Lower is better for Def, D-3P%, TOV%, D-TS% and D-ORB%.</p>
     <p className="wowy-composition-foot">
       {cell.games} games · {cell.stints} stints · {Math.round(cell.offensive_possessions)} offensive / {Math.round(cell.defensive_possessions)} defensive possessions · Net {interval(cell.net_interval)}
       {cell.sample_status !== "available" ? " · Under the sample gates (100 possessions each way, 5 games)" : ""}
@@ -446,15 +477,20 @@ export function WowyView() {
   // reference opens on the team picker; closing it leaves the page unfilled.
   const [picker, setPicker] = useState(() => !get("team"));
   const feed = useFeed([params.toString()], signal => getWowyCombos(params, signal));
-  // Keep the last answer on screen while a new combination loads.
-  const [shown, setShown] = useState<WowyCombosResponse | null>(null);
-  if (feed.data && feed.data !== shown) setShown(feed.data);
-  const data = feed.data ?? shown;
+  // Keep the last answer on screen while a new combination or filter loads, but never under another
+  // team, season or phase: the no-team answer is "source blocked", which would read as "No stints"
+  // for the team just picked. Those changes show the skeleton until their own answer lands.
+  const scope = [state.team ?? "", state.season ?? "", state.phase].join("|");
+  const [shown, setShown] = useState<{ scope: string; data: WowyCombosResponse } | null>(null);
+  if (feed.data && feed.data !== shown?.data) setShown({ scope, data: feed.data });
+  const data = feed.data ?? (shown?.scope === scope ? shown.data : null);
+  // The season and phase menus may keep the previous answer's options while the new scope loads.
+  const menus = data ?? shown?.data ?? null;
   const vsParams = useMemo(() => new URLSearchParams(state.vsTeam ? { team_id: state.vsTeam, ...(state.season ? { season: state.season } : {}), phase: state.phase } : {}), [state.vsTeam, state.season, state.phase]);
   const vsFeed = useFeed([state.vsTeam ? vsParams.toString() : null], signal => state.vsTeam ? getWowyCombos(vsParams, signal) : Promise.resolve(null));
-  const season = String(data?.context.season ?? state.season ?? "");
-  const seasons = [...new Set((data?.available_scopes ?? []).map(s => s.season))];
-  const phases = (data?.available_scopes ?? []).filter(s => s.season === season).map(s => s.phase);
+  const season = String(data?.context.season ?? state.season ?? menus?.context.season ?? "");
+  const seasons = [...new Set((menus?.available_scopes ?? []).map(s => s.season))];
+  const phases = (menus?.available_scopes ?? []).filter(s => s.season === season).map(s => s.phase);
   const covered = Boolean(state.team) && data?.coverage_status !== "source_blocked";
   const team = state.team;
   const resetPlayers = { combo: null, on: null, off: null, vs: null };
