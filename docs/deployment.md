@@ -178,11 +178,18 @@ each date from ESPN: about 2,100 reads that day, peaking at 411 an hour, against
 an ordinary day. From 17:30 UTC on 2026-12-02 ESPN's edge (Akamai) answered every request from the
 VPS with `403 Access Denied`, for every user agent, while the same URLs answered the owner's PC.
 Seals stopped after 2026-12-02's 11 games, the rosters job went stale, and Live and Win Probability
-showed nothing new. The cause is likely the crawl but not proven (the containers keep no access
-logs), and ESPN's other hosts still answered the VPS throughout.
+showed nothing new. ESPN's other hosts still answered the VPS.
+
+**It is a block on Oracle Cloud, not on our address (2026-12-10).** A fresh Oracle address that had
+never contacted ESPN (a reserved public IP on a secondary private IP of the VPS's VNIC) got the same
+`Access Denied`, and NBA's own CDN (`cdn.nba.com`) refuses the VPS too, while both answer a home
+connection. So the crawl may not have caused the block at all, and a new address does not lift it.
+The test address was removed from the VPS the same day.
 
 **If `refused_since` is more than a day old,** ESPN is refusing the server rather than throttling it.
-Nothing in CourtLens evades a refusal, so restoring access is the owner's call. Check from the VPS:
+Nothing in CourtLens evades a refusal, and from Oracle Cloud no other address helps (above). The gate
+keeps checking about once an hour, so Live and Win Probability resume by themselves if ESPN lets
+Oracle's addresses back in. Check from the VPS:
 `curl -s -o /dev/null -w "%{http_code}\n" "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"`.
 Once ESPN answers again, the next morning seal run (9:00 AM) grades any game sealed in the last 14
 days that is not on the scorecard; games that tipped during the refusal have no seal and stay
