@@ -198,7 +198,11 @@ Each rebuilt document was checked against the site API's answer that day, from t
 scoreboard dates from 1999 to today (games and calendar), a final game's plays and win probability,
 the 2010 and 2027 standings, all 95 injury entries and all 30 rosters. The site API stays first and
 is probed about once an hour, so CourtLens returns to it by itself if ESPN lets Oracle back in. A
-refusal from one of the other hosts pauses it the same way; nothing goes around that.
+refusal from one of the other hosts pauses it the same way; nothing goes around that. First
+production runs (428d8047, 2026-12-10 08:03 UTC): Live served the day's 13 games and the season's
+177 game days from the CDN; the seal service graded 2026-12-02's 11 sealed games (the catch-up),
+sealed all 13 of the day's games with lines, and the rosters job sealed 30 teams (529 players, 528
+matched) from the core API.
 
 **If `refused_since` is more than a day old** for the CDN or the core API too, ESPN is refusing
 those as well. Nothing in CourtLens evades a refusal, and from Oracle Cloud no other address helps
