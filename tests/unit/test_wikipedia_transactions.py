@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -106,6 +106,7 @@ def test_refresh_seals_only_changed_moves_and_prunes_old_pages(
     beat = json.loads((out / ".checked").read_text())
     assert beat["manifest_sha256"] == moved.stem
     # Pruning drops the older bundle and its raw page once past the window; never the newest.
-    future = datetime(2027, 1, 1, tzinfo=UTC)
+    # Dated from the run, not fixed: 2027-01-01 stopped being past the window on 2026-12-02.
+    future = datetime.now(UTC) + timedelta(days=31)
     assert wikipedia_transactions.prune(out, raw, 30, future) == {"bundles": 1, "raw": 1}
     assert moved.exists() and not first.exists()
