@@ -2,7 +2,7 @@
 
 import { IntentLink } from "@/components/intent-link";
 import { Suspense, type CSSProperties } from "react";
-import { awayFirst, easternToday, formatRecord, gameStatus, lineFavourite, liveRead, nearestGameDate, predictionCall, seasonOf, teamCode, teamFullName, validSlate, type LiveGame, type LiveSlateData, type LiveTeam } from "@/lib/live";
+import { awayFirst, easternToday, formatRecord, gameStatus, lineFavourite, liveRead, nearestGameDate, predictionCall, seasonOf, sourceErrorText, teamCode, teamFullName, validSlate, type LiveGame, type LiveSlateData, type LiveTeam } from "@/lib/live";
 import { formatDate } from "@/lib/format-date";
 import { band, metric, signed, type HeadToHead, type TrialRead, type WinProbabilityPage, type WorkedExample } from "@/lib/win-probability";
 import { CourtLensSays } from "./brand";
@@ -45,7 +45,8 @@ function Toggle({ label, id, children }: { label: string; id?: string; children:
 
 // ---- 2. The prediction board: a date strip and one card per game, the call first --------------------------------------
 
-type Board = { day: string; games: LiveGame[]; calendar: string[]; today: boolean; fallback: boolean };
+/** `unread`: ESPN has not answered for this date, with why (a read with no games is not "no games"). */
+type Board = { day: string; games: LiveGame[]; calendar: string[]; today: boolean; fallback: boolean; unread?: string };
 
 async function loadBoard(wanted: string | null, signal: AbortSignal): Promise<Board> {
   const today = easternToday();
@@ -53,6 +54,7 @@ async function loadBoard(wanted: string | null, signal: AbortSignal): Promise<Bo
   const first = await liveRead<LiveSlateData>(`?slate_date=${day}`, signal);
   const calendar = first.data?.calendar ?? [];
   const games = first.data?.games ?? [];
+  if (!first.data) return { day, games, calendar, today: day === today, fallback: false, unread: first.error ? `${sourceErrorText(first.error)}.` : "ESPN has not been read for this date yet." };
   if (games.length || wanted) return { day, games, calendar, today: day === today, fallback: false };
   // No games today: the latest earlier slate, so its calls and results show.
   const earlier = nearestGameDate(calendar.filter(d => d < today), today);
@@ -122,6 +124,7 @@ function Board({ board, loading, error, day }: { board: Board | null; loading: b
     {board && <DateStrip slate={board.day} calendar={board.calendar} href={href} />}
     {loading && !board ? <p className="wp-note" role="status">Loading the games…</p>
       : error ? <GatedNote tone="warning">The games are unavailable right now.</GatedNote>
+      : board?.unread ? <GatedNote why={board.unread}>ESPN hasn&apos;t answered for this date yet.</GatedNote>
       : board && board.games.length ? <>
         <ol className="wpc-grid" aria-label="Predictions" aria-busy={loading || undefined}>{board.games.map(game => <li key={game.source_id}><PredictionCard game={game} /></li>)}</ol>
         <p className="wp-note wpc-caption" data-field="slate-day" data-day={board.day}>{board.fallback ? `No games today. The latest slate, ${formatDate(board.day)}. ` : ""}{board.today || board.fallback ? "Sealed before tip-off; the chance does not move during the game. Open a game for the live chart and the why." : "Each call as sealed before tip-off, and whether it was right."}</p>

@@ -23,11 +23,21 @@ STANDINGS_URL = "https://site.api.espn.com/apis/v2/sports/basketball/nba/standin
 
 
 class LiveProviderError(Exception):
-    def __init__(self, reason: str, *, denied: bool = False, retry_after: int = 0, size: int = 0):
+    def __init__(
+        self,
+        reason: str,
+        *,
+        denied: bool = False,
+        retry_after: int = 0,
+        size: int = 0,
+        status: int | None = None,
+    ):
         super().__init__(reason)
         self.denied = denied
         self.retry_after = retry_after
         self.size = size
+        # The HTTP status ESPN answered with, when it answered (services/espn_gate.py).
+        self.status = status
 
 
 @dataclass(frozen=True)
@@ -121,6 +131,7 @@ class ESPNLiveProvider:
                         f"http_{response.status_code}",
                         denied=response.status_code in {401, 403},
                         retry_after=retry_seconds(response.headers.get("retry-after", "0")),
+                        status=response.status_code,
                     )
                 if response.headers.get("content-encoding", "identity") != "identity":
                     raise LiveProviderError("unsupported_content_encoding")

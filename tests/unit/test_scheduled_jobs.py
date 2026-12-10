@@ -160,3 +160,5 @@ def test_the_health_endpoint(tmp_path, monkeypatch):
         "player-pages",
         "college-schools",
     ]
+    # ESPN's gate rides along: a host list when its tables are readable, else the error's name.
+    assert "hosts" in response.json()["espn"] or "error" in response.json()["espn"]

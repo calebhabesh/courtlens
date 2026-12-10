@@ -106,6 +106,15 @@ test("offseason: no slate today or earlier says so", async ({ page }) => {
   await expect(page.locator('[data-field="slate-empty"]')).toContainText("No games are scheduled");
 });
 
+test("a date ESPN has not answered for is not called a day without games", async ({ page }) => {
+  await mock(page, real, { ...slate, status: "source_error", error: "espn_paused", data: null, acquired_at: null, age_seconds: null });
+  await page.goto("/research/win-probability?day=2026-12-08");
+  await expect(page.getByText("ESPN hasn't answered for this date yet.")).toBeVisible();
+  await expect(page.locator('[data-field="slate-empty"]')).toHaveCount(0);
+  await page.getByText("Why?").first().click();
+  await expect(page.getByText(/stopped asking for now and tries again within the hour/)).toBeVisible();
+});
+
 test("a day with no games shows the latest earlier slate", async ({ page }) => {
   await page.route("**/api/win-probability", route => route.fulfill({ json: real }));
   await page.route("**/api/live?**", route => {

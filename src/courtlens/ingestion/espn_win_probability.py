@@ -7,7 +7,9 @@ extract (plays with period, clock and score, and ESPN's home win probability by 
 the evaluation reads. ESPN Analytics' numbers are theirs, shown as a benchmark, never an input.
 
 Source policy v3: free public JSON, 5 seconds between requests, resumable (an existing extract
-is never fetched again), stops on the first denial (401/403/429).
+is never fetched again), stops on the first denial (401/403/429). Every request passes the ESPN
+gate (services/espn_gate.py), so a denial seen here pauses ESPN for every other caller too, and
+a pause another caller set stops this client before it sends anything.
 """
 
 from __future__ import annotations
@@ -22,14 +24,18 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from sqlalchemy import Engine
 
 from courtlens.domain.teams import resolve_team_tricode
 from courtlens.evaluation.impact_history_fits import bundle_paths
 from courtlens.evaluation.impact_rating_inputs import checked
 from courtlens.ingestion.espn_rosters import ESPN_TEAMS
+from courtlens.services import espn_gate
+from courtlens.services.live_provider import retry_seconds
 
 VERSION = "courtlens-espn-win-probability-v1"
-BASE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
+HOST = espn_gate.API_HOST
+BASE = f"https://{HOST}/apis/site/v2/sports/basketball/nba"
 RAW = Path("data/raw/espn-wp")
 OUTPUT = Path("data/derived/win-probability-v1/espn")
 TEST_SEASONS = ("2024-25", "2025-26")
@@ -44,13 +50,22 @@ class Denied(RuntimeError):
 
 
 class Client:
-    def __init__(self) -> None:
+    def __init__(self, gate: Engine | None = None) -> None:
         self.http = httpx.Client(
             timeout=httpx.Timeout(15, connect=5),
             follow_redirects=False,
             headers={"Accept-Encoding": "identity", "User-Agent": "courtlens-research"},
         )
         self.last = 0.0
+        self._gate = gate
+
+    @property
+    def gate(self) -> Engine:
+        if self._gate is None:
+            from courtlens.database import engine
+
+            self._gate = engine
+        return self._gate
 
     def get(self, kind: str, params: dict[str, str]) -> tuple[bytes, dict[str, Any]]:
         for attempt in range(ATTEMPTS):
@@ -59,9 +74,24 @@ class Client:
                 time.sleep(wait)
             self.last = time.monotonic()
             try:
+                espn_gate.admit(self.gate, HOST)
+            except espn_gate.Refused as refusal:
+                raise Denied(f"{kind} {params}: {refusal}") from refusal
+            try:
                 response = self.http.get(f"{BASE}/{kind}", params=params)
-                if response.status_code in {401, 403, 429}:
-                    raise Denied(f"{kind} {params}: http {response.status_code}")
+            except httpx.HTTPError:
+                if attempt == ATTEMPTS - 1:
+                    raise
+                continue
+            espn_gate.record(
+                self.gate,
+                HOST,
+                response.status_code,
+                retry_after=retry_seconds(response.headers.get("retry-after", "0")),
+            )
+            if response.status_code in {401, 403, 429}:
+                raise Denied(f"{kind} {params}: http {response.status_code}")
+            try:
                 response.raise_for_status()
                 break
             except httpx.HTTPError:

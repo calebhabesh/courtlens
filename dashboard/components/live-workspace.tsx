@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { awayFirst, easternToday, nearestGameDate, seasonOf, validSlate, type LiveGameData, type LiveRead, type LiveSlateData } from "@/lib/live";
+import { awayFirst, easternToday, nearestGameDate, seasonOf, sourceErrorText, validSlate, type LiveGameData, type LiveRead, type LiveSlateData } from "@/lib/live";
 import { useLiveRead } from "@/lib/use-live-read";
 import { formatDate } from "@/lib/format-date";
 import { AllGamesRail, DateStrip, GameCard } from "./live-board";
@@ -48,7 +48,7 @@ function typing(event: KeyboardEvent) {
 function SourceLine({ read, rows }: { read: LiveRead<unknown> | null; rows: DataDetailRow[] }) {
   return <p className="live-source" role="status">
     <span>Source: ESPN · {read ? ago(read.age_seconds) : "loading"}{read?.stale ? " · stale" : ""}</span>
-    {read?.error && <span className="live-source-error">ESPN unavailable ({read.error}); showing the last read.</span>}
+    {read?.error && <span className="live-source-error">{sourceErrorText(read.error)}{read.data ? "; showing the last read." : "."}</span>}
     <DataDetailsButton rows={rows} />
   </p>;
 }
@@ -90,7 +90,7 @@ function Board({ slate, explicit }: { slate: string; explicit: boolean }) {
     </section>}
     {read?.data && !games.length && <GatedNote>No games on {formatDate(slate, "compact")}.</GatedNote>}
     {!read && !error && <div role="status" aria-busy="true" aria-label="Loading games"><LiveCardsSkeleton /></div>}
-    {read && read.status !== "observed" && !read.data && <GatedNote why={read.error ?? undefined}>ESPN hasn&apos;t answered for this date yet.</GatedNote>}
+    {read && read.status !== "observed" && !read.data && <GatedNote why={read.error ? `${sourceErrorText(read.error)}.` : undefined}>ESPN hasn&apos;t answered for this date yet.</GatedNote>}
     <SourceLine read={read} rows={detailRows(read)} />
   </>;
 }
@@ -161,7 +161,7 @@ function Game({ gameId, slate, requested }: { gameId: string; slate: string; req
     </> : <>
       <div className="sr-only"><PageHeader title="Live game" /></div>
       {!read && !error && <div role="status" aria-busy="true" aria-label="Loading game"><LiveGameSkeleton /></div>}
-      {(error || read) && <GatedNote why={read?.error ?? error ?? undefined}>This game isn&apos;t available from ESPN right now.</GatedNote>}
+      {(error || read) && <GatedNote why={read?.error ? `${sourceErrorText(read.error)}.` : error ?? undefined}>This game isn&apos;t available from ESPN right now.</GatedNote>}
     </>}
     <SourceLine read={read} rows={[...detailRows(read), { label: "Slate date", value: `${slate} (Eastern)`, mono: true }]} />
     <AllGamesRail games={games} current={gameId} href={id => gameHref(id)} />

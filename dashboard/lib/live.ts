@@ -86,6 +86,19 @@ export interface LiveRead<T> {
   refresh_seconds: number | null; error: string | null; observation_id: string | null; content_sha256: string | null; data: T | null;
 }
 
+/**
+ * A Live read's `error` in words. The API sends ESPN's status (`http_403`), a transport error name,
+ * or the ESPN gate's reason for not asking at all (`espn_paused`, `espn_budget`; services/espn_gate.py).
+ */
+export function sourceErrorText(error: string): string {
+  if (error === "espn_paused") return "ESPN refused CourtLens' recent requests, so CourtLens has stopped asking for now and tries again within the hour";
+  if (error === "espn_budget") return "CourtLens has read many new dates and games from ESPN in the last hour, so new reads wait for the next hour";
+  const status = /^http_(\d{3})$/.exec(error)?.[1];
+  if (status === "401" || status === "403" || status === "429") return `ESPN refused CourtLens' request (HTTP ${status})`;
+  if (status) return `ESPN answered with an error (HTTP ${status})`;
+  return `ESPN could not be reached (${error})`;
+}
+
 export function validSlate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(`${value}T12:00:00Z`)) && new Date(`${value}T12:00:00Z`).toISOString().slice(0, 10) === value;
 }

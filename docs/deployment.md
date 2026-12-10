@@ -155,6 +155,39 @@ read is stale ([Live service v2](design/shared-live-v2.md)). That needs outbound
 container. Final games are kept as hashed evidence (about 0.7 MB each, capped at 4 GiB), the one
 part of the demo database that grows after deploy.
 
+#### The ESPN gate
+
+Every request to ESPN, from the API, the jobs and the seal service, passes one gate
+(`services/espn_gate.py`, tables `espn_gate` and `espn_request_counts`):
+
+- A refusal (HTTP 401, 403 or 429) pauses that ESPN host for every container: 15 minutes, then 30,
+  then an hour while refusals continue (longer if ESPN sends Retry-After). When a pause ends, one
+  request goes as the probe; any answer that is not a refusal ends the pause. Live serves its last
+  reads meanwhile, and a seal run fails fast and retries on its schedule. ESPN's `robots.txt` 403
+  (sent to every client) is not counted as a refusal.
+- Reads a visitor sets off may fetch at most 30 resources an hour, and 240 a day, that CourtLens has
+  never read. Refreshes of resources already read, and the scheduled jobs, are counted but not
+  budgeted. robots.txt (`dashboard/app/robots.ts`) asks crawlers to keep out of `/live/`, `/api/`
+  and the `season`, `day` and `date` variants of pages.
+- `GET /api/job-health` reports each host's `state` (`answering`, `paused`, `probe_due`),
+  `refused_since` and its last 24 hours of requests by kind (`visitor`, `visitor_new`, `job`,
+  `refused`).
+
+**Why (2026-12-02).** On 2026-11-29 a crawler walked Live's dates back to 1956, and the API fetched
+each date from ESPN: about 2,100 reads that day, peaking at 411 an hour, against fewer than 20 on
+an ordinary day. From 17:30 UTC on 2026-12-02 ESPN's edge (Akamai) answered every request from the
+VPS with `403 Access Denied`, for every user agent, while the same URLs answered the owner's PC.
+Seals stopped after 2026-12-02's 11 games, the rosters job went stale, and Live and Win Probability
+showed nothing new. The cause is likely the crawl but not proven (the containers keep no access
+logs), and ESPN's other hosts still answered the VPS throughout.
+
+**If `refused_since` is more than a day old,** ESPN is refusing the server rather than throttling it.
+Nothing in CourtLens evades a refusal, so restoring access is the owner's call. Check from the VPS:
+`curl -s -o /dev/null -w "%{http_code}\n" "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"`.
+Once ESPN answers again, the next morning seal run (9:00 AM) grades any game sealed in the last 14
+days that is not on the scorecard; games that tipped during the refusal have no seal and stay
+ungraded.
+
 ### Projected Impact
 
 The API reads the frozen projections from `data/artifacts/projected-impact` (1.1 MB, hash-checked at load) and the weekly score from `data/derived/projected-impact-serving` (about 60 KB plus 0.5 KB per game), both made on the VPS and mounted read-only. The weekly score runs in `refresh-daily` in the `jobs` service (below); the VPS rescored the PC's games identically before the move (W7c). The endpoints are GETs, so the Caddy allowlist is unchanged.

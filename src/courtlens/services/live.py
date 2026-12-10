@@ -5,6 +5,10 @@ report) and fetches ESPN first when that copy is stale. Concurrent readers of on
 a single fetch through a session advisory lock; a reader that finds the lock taken serves the
 cached copy. Failures back off per resource and keep the last good copy.
 
+Every fetch first passes the ESPN gate (services/espn_gate.py): no request while ESPN's last
+answer was a refusal, and at most a budgeted number an hour of resources never read before, so a
+crawler walking dates cannot turn into thousands of ESPN requests (2026-11-29).
+
 Freshness follows what can still change: games in progress refresh every 20 seconds, upcoming
 games every few minutes, and a final read is never fetched again. Final reads are also appended,
 content-hashed, to the append-only `live_contents` / `live_observations` evidence that
@@ -23,11 +27,12 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Engine, String, cast, func, select, text
+from sqlalchemy import Connection, Engine, String, cast, func, select, text
 from sqlalchemy.orm import Session
 
 from courtlens.domain.live import LIVE_PARSER_VERSION
 from courtlens.live_models import LiveContent, LiveCurrent, LiveObservation
+from courtlens.services import espn_gate
 from courtlens.services.live_identity import bind_identities
 from courtlens.services.live_provider import LiveFetch, LiveProviderError
 
@@ -154,10 +159,14 @@ def _due(current: LiveCurrent | None, now: datetime) -> bool:
 
 
 @contextmanager
-def resource_lock(engine: Engine, resource: str) -> Iterator[bool]:
-    """One fetch per resource at a time across API processes; never waits."""
+def resource_lock(engine: Engine, resource: str) -> Iterator[tuple[bool, Connection | None]]:
+    """One fetch per resource at a time across API processes; never waits.
+
+    Also yields the lock's connection (None off Postgres), which the ESPN gate reuses so a
+    refresh takes no further connection from the pool.
+    """
     if engine.dialect.name != "postgresql":
-        yield True
+        yield True, None
         return
     key = zlib.crc32(resource.encode())
     with engine.connect() as conn:
@@ -169,7 +178,7 @@ def resource_lock(engine: Engine, resource: str) -> Iterator[bool]:
         )
         conn.commit()
         try:
-            yield locked
+            yield locked, conn
         finally:
             if locked:
                 conn.execute(
@@ -237,17 +246,33 @@ def _refresh(
     game_id: str | None,
     provider: Provider,
     now: datetime,
-) -> LiveCurrent:
-    current = session.get(LiveCurrent, resource) or LiveCurrent(resource=resource, failures=0)
+    gate: Engine | Connection,
+) -> tuple[LiveCurrent | None, str | None]:
+    """Fetch one resource through the ESPN gate: the row, and the gate's reason if it said no."""
+    existing = session.get(LiveCurrent, resource)
+    try:
+        espn_gate.admit(
+            gate,
+            espn_gate.API_HOST,
+            visitor=True,
+            new_read=existing is None or existing.acquired_at is None,
+            now=now,
+        )
+    except espn_gate.Refused as refusal:
+        # Nothing was sent, so the resource's own back-off and last error stay as they were.
+        return existing, refusal.reason
+    current = existing or LiveCurrent(resource=resource, failures=0)
     session.add(current)
     current.attempted_at = now
     try:
         result = _fetch(provider, resource, slate, game_id)
     except LiveProviderError as exc:
+        espn_gate.record(gate, espn_gate.API_HOST, exc.status, retry_after=exc.retry_after, now=now)
         current.failures = (current.failures or 0) + 1
         current.error = str(exc)[:100]
         session.commit()
-        return current
+        return current, None
+    espn_gate.record(gate, espn_gate.API_HOST, 200, now=now)
     normalized = {
         **bind_identities(session, result.normalized),
         "parser_version": LIVE_PARSER_VERSION,
@@ -266,7 +291,7 @@ def _refresh(
     current.failures = 0
     current.error = None
     session.commit()
-    return current
+    return current, None
 
 
 def read(
@@ -285,14 +310,18 @@ def read(
         f"standings:{standings_year}" if standings_year else resource_name(slate, game_id)
     )
     current = session.get(LiveCurrent, resource)
+    refused = None
     if _due(current, now):
-        with resource_lock(session.get_bind().engine, resource) as locked:
+        engine = session.get_bind().engine
+        with resource_lock(engine, resource) as (locked, lock_connection):
             if locked:
                 # End the read transaction so another process's refresh is visible.
                 session.rollback()
                 current = session.get(LiveCurrent, resource)
                 if _due(current, now):
-                    current = _refresh(session, resource, slate, game_id, provider, now)
+                    current, refused = _refresh(
+                        session, resource, slate, game_id, provider, now, lock_connection or engine
+                    )
     data = current.normalized_json if current else None
     age = (
         (now - aware(current.acquired_at)).total_seconds()
@@ -300,13 +329,15 @@ def read(
         else None
     )
     wait = refresh_seconds(resource, data, now)
+    # The gate's reason (espn_paused, espn_budget) says why nothing was asked this time.
+    error = refused or (current.error if current else None)
     return {
         "namespace": "espn",
         "resource": resource,
         "status": "unavailable"
-        if data is None and not (current and current.error)
+        if data is None and not error
         else "source_error"
-        if current and current.error
+        if error
         else "observed",
         "final": bool(current and current.final),
         "stale": age is not None and wait is not None and age > wait * 3,
@@ -315,7 +346,7 @@ def read(
         "source_time": current.source_time if current else None,
         "http_date": current.http_date if current else None,
         "refresh_seconds": wait,
-        "error": current.error if current else None,
+        "error": error,
         "observation_id": current.observation_id if current else None,
         "content_sha256": current.content_sha256 if current else None,
         "data": data,

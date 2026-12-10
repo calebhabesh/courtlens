@@ -2,7 +2,9 @@
 
 Policy v3 removes CourtLens' own source gates: robots.txt is read for pacing (Crawl-delay) and
 recorded on every receipt, but a disallow or a changed file is noted, not a refusal. A source that
-itself refuses (HTTP 403/429) still stops the run; nothing here evades a refusal.
+itself refuses (HTTP 403/429) still stops the run; nothing here evades a refusal. Requests to
+ESPN also pass the ESPN gate (services/espn_gate.py): a refusal pauses ESPN for every caller, and
+a pause stops this run's requests to that host before they are sent.
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ from sqlalchemy.orm import Session
 
 from courtlens.domain.source_policy import POLICY_VERSION, USER_AGENT
 from courtlens.models import utc_now
+from courtlens.services import espn_gate
+from courtlens.services.live_provider import retry_seconds
 from courtlens.workbench_models import WorkbenchAcquisition, WorkbenchArtifact
 
 MAX_BYTES = 16_000_000
@@ -99,16 +103,32 @@ class ScheduledFetcher:
         self.robots: dict[str, tuple[httpx.Response, WorkbenchArtifact]] = {}
 
     def _get(self, url: str, interval: float) -> httpx.Response:
-        host = urlsplit(url).netloc
+        parts = urlsplit(url)
+        host = parts.netloc
+        gate = self.session.get_bind().engine if espn_gate.gated(host) else None
         delay = self.last_start.get(host, 0) + interval - time.monotonic()
         if delay > 0:
             time.sleep(delay)
+        if gate is not None:
+            try:
+                espn_gate.admit(gate, host)
+            except espn_gate.Refused as refusal:
+                self.stopped.add(host)
+                raise ValueError(f"ESPN gate: {refusal}; nothing sent") from refusal
         self.last_start[host] = time.monotonic()
         chunks: list[bytes] = []
         size = 0
         with self.client.stream(
             "GET", url, headers={"User-Agent": USER_AGENT}, follow_redirects=False, timeout=30
         ) as response:
+            if gate is not None:
+                espn_gate.record(
+                    gate,
+                    host,
+                    response.status_code,
+                    retry_after=retry_seconds(response.headers.get("retry-after", "0")),
+                    robots=parts.path == "/robots.txt",
+                )
             if response.status_code in (403, 429):
                 self.stopped.add(host)
             for chunk in response.iter_bytes():

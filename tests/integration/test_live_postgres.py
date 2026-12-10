@@ -42,19 +42,30 @@ def live_engine():
         url, connect_args={"options": f"-csearch_path={schema}"}, isolation_level="REPEATABLE READ"
     )
     Base.metadata.create_all(engine)
-    shared, on_demand = (
+    shared, on_demand, gate = (
         migration("31b810a4f002_shared_live"),
         migration("19b810a4f017_live_on_demand"),
+        migration("6f7a8b9c0d14_espn_gate"),
     )
-    # Exercise both migrations up/down/up over disposable relational dependencies.
+    # Exercise the migrations up/down/up over disposable relational dependencies.
     with engine.begin() as conn:
-        for table in ("live_reconciliations", "live_observations", "live_contents", "live_current"):
+        for table in (
+            "live_reconciliations",
+            "live_observations",
+            "live_contents",
+            "live_current",
+            "espn_request_counts",
+            "espn_gate",
+        ):
             conn.execute(text(f"DROP TABLE {table}"))
         with Operations.context(MigrationContext.configure(conn)):
             shared.upgrade()
             on_demand.upgrade()
             on_demand.downgrade()
             on_demand.upgrade()
+            gate.upgrade()
+            gate.downgrade()
+            gate.upgrade()
     try:
         yield engine
     finally:
@@ -90,6 +101,54 @@ def test_concurrent_readers_share_one_fetch(live_engine):
     with Session(live_engine) as session:
         assert read(session, provider, SLATE, now=NOW)["data"]["games"][0]["source_id"] == "1"
         assert session.scalar(select(func.count()).select_from(LiveCurrent)) == 1
+
+
+def test_gate_callers_take_turns_on_postgres(live_engine, monkeypatch):
+    """Twelve callers at once at REPEATABLE READ: the budget holds and nobody fails to serialize."""
+    from courtlens.services import espn_gate
+
+    monkeypatch.setattr(espn_gate, "NEW_READS_PER_HOUR", 5)
+
+    def caller(_):
+        try:
+            espn_gate.admit(live_engine, espn_gate.API_HOST, visitor=True, new_read=True, now=NOW)
+            return "sent"
+        except espn_gate.Refused as refusal:
+            return refusal.reason
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        outcomes = list(pool.map(caller, range(12)))
+    assert outcomes.count("sent") == 5 and outcomes.count("espn_budget") == 7
+    report = espn_gate.report(live_engine, now=NOW)["hosts"][0]
+    assert report["last_24_hours"] == {"visitor_new": 5}
+
+
+def test_a_live_refresh_takes_no_extra_connection_and_a_refusal_pauses(live_engine):
+    from sqlalchemy import event as sa_event
+
+    from courtlens.services.live_provider import LiveProviderError
+
+    out, peak = [0], [0]
+
+    def checkout(*_):
+        out[0] += 1
+        peak[0] = max(peak[0], out[0])
+
+    def checkin(*_):
+        out[0] -= 1
+
+    sa_event.listen(live_engine, "checkout", checkout)
+    sa_event.listen(live_engine, "checkin", checkin)
+    provider = FakeProvider([event("1", "in")])
+    with Session(live_engine) as session:
+        assert read(session, provider, SLATE, now=NOW)["status"] == "observed"
+        # The session's connection and the resource lock's, which the gate reuses.
+        assert peak[0] == 2
+        provider.error = LiveProviderError("http_403", denied=True, status=403)
+        later = NOW + timedelta(seconds=20)
+        assert read(session, provider, SLATE, now=later)["error"] == "http_403"
+        held = read(session, provider, SLATE - timedelta(days=1), now=later)
+        assert held["error"] == "espn_paused" and len(provider.calls) == 2
 
 
 @pytest.mark.parametrize(

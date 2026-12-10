@@ -501,6 +501,36 @@ def test_a_run_grades_todays_date_after_the_seal_and_reports_what_still_waits(sl
     assert seal.run(Client(), after_tip)["awaiting_grade"] == ["401", "402"]
 
 
+def test_the_morning_run_grades_sealed_games_an_outage_left_behind(slate, monkeypatch):
+    """ESPN refused the VPS for days (2026-12-02); seals past the lookback still get graded."""
+    pregame = production.serving_root() / "pregame"
+    for day, games in (("2026-11-03", {"801": {}}), ("2026-11-05", {"901": {}, "902": {}})):
+        production._seal(pregame, day, {"captured_at": f"{day}T17:00:00+00:00", "games": games})
+    monkeypatch.setattr(production, "scorecard_rows", lambda: [{"game_id": "901"}])
+    scored = []
+    stub_summaries(monkeypatch)
+    monkeypatch.setattr(
+        production, "score_date", lambda day, *_: scored.append(day.isoformat()) or {"scored": 0}
+    )
+    morning = datetime(2026, 11, 11, 14, 0, tzinfo=UTC)  # 9:00 AM Eastern
+    seal.run(Client(), morning)
+    # Both dates have a sealed game off the scorecard (801; 902), within CATCH_UP_DAYS (14).
+    assert scored == [
+        "2026-11-03",
+        "2026-11-05",
+        "2026-11-08",
+        "2026-11-09",
+        "2026-11-10",
+        "2026-11-11",
+    ]
+    scored.clear()
+    seal.run(Client(), NOW)  # afternoon runs keep to the lookback
+    assert scored == ["2026-11-08", "2026-11-09", "2026-11-10", "2026-11-11"]
+    scored.clear()
+    seal.run(Client(), datetime(2026, 11, 18, 14, 0, tzinfo=UTC))
+    assert scored[:1] == ["2026-11-05"]  # 11-03 is now 15 days back
+
+
 def test_a_seal_failure_still_grades_then_fails_the_run(slate, monkeypatch):
     scored = []
 

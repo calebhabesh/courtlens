@@ -37,6 +37,11 @@ same way, or pages keep serving cached data until the next job finishes.
   its last success is older than its limit: 13 hours for rosters, 30 hours for the daily jobs,
   8 days for season impact. A stale job means the page it feeds stopped advancing; the output tail
   says why. Nothing alerts you; check the endpoint.
+- **ESPN:** the same endpoint's `espn` section shows whether ESPN is `answering`, `paused` or
+  `probe_due`, since when it has refused (`refused_since`), and the last 24 hours of requests. A
+  refusal pauses ESPN for every container and one request an hour probes. A `refused_since` more
+  than a day old means ESPN is refusing the server: see
+  [the ESPN gate](../deployment.md#the-espn-gate).
 - **Win Probability:** `docker compose … logs --tail 20 win-probability-seal` shows each run's report
   (`seal_sealed`, `scored`, `awaiting_grade`, `next_run`). Finished games should appear on the
   Win Probability page's track record within 30 minutes of the final buzzer.

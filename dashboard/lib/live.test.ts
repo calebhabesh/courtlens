@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import * as route from "../app/api/live/[[...path]]/route";
-import { formatRecord, gameStatus, lineFavourite, madeAttempted, nearestGameDate, periodLabel, predictionCall, seasonOf, shiftSlate, shootingTone, trueShooting, twoPoint, validSlate, type LiveGame, type LiveTeam } from "./live";
+import { formatRecord, gameStatus, lineFavourite, madeAttempted, nearestGameDate, periodLabel, predictionCall, seasonOf, shiftSlate, shootingTone, sourceErrorText, trueShooting, twoPoint, validSlate, type LiveGame, type LiveTeam } from "./live";
 
 const context = (path: string[] = []) => ({ params: Promise.resolve({ path }) });
 const request = (path: string) => new NextRequest(`http://localhost:3000/api/live${path}`);
@@ -34,6 +34,17 @@ describe("Live proxy", () => {
 });
 
 const game = (over: Partial<LiveGame>): LiveGame => ({ source_id: "1", canonical_id: null, identity_status: "unmapped", slate_date: "2026-10-26", event_time: "2026-10-26T23:00:00Z", status: "scheduled", period: null, clock: null, teams: [], ...over });
+
+describe("Live source errors", () => {
+  it("say in words what ESPN answered, or why CourtLens did not ask", () => {
+    expect(sourceErrorText("espn_paused")).toMatch(/^ESPN refused CourtLens' recent requests, so CourtLens has stopped asking/);
+    expect(sourceErrorText("espn_budget")).toMatch(/new reads wait for the next hour$/);
+    expect(sourceErrorText("http_403")).toBe("ESPN refused CourtLens' request (HTTP 403)");
+    expect(sourceErrorText("http_429")).toBe("ESPN refused CourtLens' request (HTTP 429)");
+    expect(sourceErrorText("http_503")).toBe("ESPN answered with an error (HTTP 503)");
+    expect(sourceErrorText("ReadTimeout")).toBe("ESPN could not be reached (ReadTimeout)");
+  });
+});
 
 describe("Live formatting", () => {
   it("labels status as the reference site does", () => {

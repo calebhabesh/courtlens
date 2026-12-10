@@ -47,6 +47,31 @@ class LiveObservation(Base):
     http_date: Mapped[str | None] = mapped_column(String(80))
 
 
+class EspnGate(Base):
+    """One ESPN host's pause after a refusal, shared by every container (services/espn_gate.py).
+    Operational state, updated in place; not evidence."""
+
+    __tablename__ = "espn_gate"
+    host: Mapped[str] = mapped_column(String(80), primary_key=True)
+    paused_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The first refusal of the current run of refusals; None while the host answers.
+    refused_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    refusals: Mapped[int] = mapped_column(Integer, default=0)
+    last_status: Mapped[int | None] = mapped_column(Integer)
+    last_refused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class EspnRequestCount(Base):
+    """Requests sent to an ESPN host in one hour, by kind (visitor, visitor_new, job, refused)."""
+
+    __tablename__ = "espn_request_counts"
+    hour: Mapped[datetime] = mapped_column(DateTime(timezone=True), primary_key=True)
+    host: Mapped[str] = mapped_column(String(80), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class LiveReconciliation(Base):
     __tablename__ = "live_reconciliations"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)

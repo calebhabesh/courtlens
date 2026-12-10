@@ -41,6 +41,11 @@ RETRY = timedelta(minutes=30)
 # decision of 2026-11-13). The job keeps running on the :25 and :55 grid while a game that tipped
 # within this window is not on the scorecard yet; a postponed game stops counting when it ends.
 GRADING_WINDOW = timedelta(hours=6)
+# ESPN refused the VPS from 2026-12-02, and the games sealed that day fell out of the lookback
+# before it answered again. Morning runs also grade any date up to this far back that has a
+# sealed game still off the scorecard; a date with none costs no request.
+CATCH_UP_DAYS = 14
+CATCH_UP_BEFORE = time(12, 0)
 # What a seal is compared on; the input ages and seal times are not part of a change.
 COMPARED = ("inputs", "line", "out_home", "out_away", "event_time")
 
@@ -416,6 +421,19 @@ def awaiting_grade(scoreboards: list[dict[str, Any]], scored: set[str], now: dat
     return sorted(set(waiting))
 
 
+def ungraded_days(today: date, lookback_days: int, done: set[str]) -> list[date]:
+    """Dates past the lookback, up to CATCH_UP_DAYS back, with a sealed game not yet scored."""
+    days = []
+    for offset in range(CATCH_UP_DAYS, lookback_days, -1):
+        day = today - timedelta(days=offset)
+        sealed = {
+            g for capture in production.read_captures(day.isoformat()) for g in capture["games"]
+        }
+        if sealed - done:
+            days.append(day)
+    return days
+
+
 def run(client: Any, now: datetime | None = None, lookback_days: int = 3) -> dict[str, Any]:
     """One run: score finished games, today's included, seal today's slate, rewrite the summaries.
 
@@ -440,10 +458,11 @@ def run(client: Any, now: datetime | None = None, lookback_days: int = 3) -> dic
     # A scoring failure must not cost tonight's seals: it is reported, and retried next run.
     score_error = None
     try:
-        for offset in range(lookback_days, -1, -1):
-            counts = production.score_date(
-                today - timedelta(days=offset), client, model, manifest, done
-            )
+        days = [today - timedelta(days=offset) for offset in range(lookback_days, -1, -1)]
+        if now.astimezone(EASTERN).time() < CATCH_UP_BEFORE:
+            days = ungraded_days(today, lookback_days, done) + days
+        for day in days:
+            counts = production.score_date(day, client, model, manifest, done)
             for key, value in counts.items():
                 totals[key] += value
     except Exception as error:
