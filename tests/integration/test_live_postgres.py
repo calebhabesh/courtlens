@@ -79,10 +79,10 @@ def test_concurrent_readers_share_one_fetch(live_engine):
     entered, finish = Event(), Event()
 
     class Blocking(FakeProvider):
-        def fetch(self, *args):
+        def fetch(self, *args, **kwargs):
             entered.set()
             assert finish.wait(5)
-            return super().fetch(*args)
+            return super().fetch(*args, **kwargs)
 
     provider = Blocking([event("1", "in")])
 
@@ -126,6 +126,7 @@ def test_gate_callers_take_turns_on_postgres(live_engine, monkeypatch):
 def test_a_live_refresh_takes_no_extra_connection_and_a_refusal_pauses(live_engine):
     from sqlalchemy import event as sa_event
 
+    from courtlens.services import espn_sources
     from courtlens.services.live_provider import LiveProviderError
 
     out, peak = [0], [0]
@@ -146,9 +147,11 @@ def test_a_live_refresh_takes_no_extra_connection_and_a_refusal_pauses(live_engi
         assert peak[0] == 2
         provider.error = LiveProviderError("http_403", denied=True, status=403)
         later = NOW + timedelta(seconds=20)
+        # The site API refuses, then the CDN it passes the read to: both are paused.
         assert read(session, provider, SLATE, now=later)["error"] == "http_403"
+        assert provider.hosts == [espn_sources.SITE, espn_sources.SITE, espn_sources.CDN]
         held = read(session, provider, SLATE - timedelta(days=1), now=later)
-        assert held["error"] == "espn_paused" and len(provider.calls) == 2
+        assert held["error"] == "espn_paused" and len(provider.calls) == 3
 
 
 @pytest.mark.parametrize(

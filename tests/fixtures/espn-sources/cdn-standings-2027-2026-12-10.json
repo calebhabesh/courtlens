@@ -1,0 +1,2765 @@
+{
+"content": {
+"standings": {
+"abbreviation": "NBA",
+"groupId": 0,
+"groups": [
+{
+"abbreviation": "East",
+"groupId": 0,
+"name": "Eastern Conference",
+"standings": {
+"displayName": "Standings",
+"entries": [
+{
+"stats": [
+{
+"displayValue": "18",
+"name": "wins",
+"type": "wins",
+"value": "18.0"
+},
+{
+"displayValue": "6",
+"name": "losses",
+"type": "losses",
+"value": "6.0"
+},
+{
+"displayValue": ".750",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.75"
+},
+{
+"displayValue": "-",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "0.0"
+},
+{
+"displayValue": "10-3",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "8-3",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "4-1",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "16-4",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "112.9",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "112.916664"
+},
+{
+"displayValue": "111.3",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "111.291664"
+},
+{
+"displayValue": "+1.6",
+"name": "differential",
+"type": "differential",
+"value": "1.6000000000000085"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "7-3",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "PHI",
+"displayName": "Philadelphia 76ers",
+"id": "20",
+"location": "Philadelphia",
+"name": "76ers",
+"seed": "1",
+"shortDisplayName": "76ers"
+}
+},
+{
+"stats": [
+{
+"displayValue": "16",
+"name": "wins",
+"type": "wins",
+"value": "16.0"
+},
+{
+"displayValue": "8",
+"name": "losses",
+"type": "losses",
+"value": "8.0"
+},
+{
+"displayValue": ".667",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.6666667"
+},
+{
+"displayValue": "2",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "2.0"
+},
+{
+"displayValue": "7-2",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "9-6",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "4-0",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "14-3",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "111.3",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "111.291664"
+},
+{
+"displayValue": "102.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "102.708336"
+},
+{
+"displayValue": "+8.6",
+"name": "differential",
+"type": "differential",
+"value": "8.599999999999994"
+},
+{
+"displayValue": "W4",
+"name": "streak",
+"type": "streak",
+"value": "4.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "BOS",
+"displayName": "Boston Celtics",
+"id": "2",
+"location": "Boston",
+"name": "Celtics",
+"seed": "2",
+"shortDisplayName": "Celtics"
+}
+},
+{
+"stats": [
+{
+"displayValue": "14",
+"name": "wins",
+"type": "wins",
+"value": "14.0"
+},
+{
+"displayValue": "8",
+"name": "losses",
+"type": "losses",
+"value": "8.0"
+},
+{
+"displayValue": ".636",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.6363636"
+},
+{
+"displayValue": "3",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "3.0"
+},
+{
+"displayValue": "8-3",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "6-5",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "3-1",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "9-4",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "118.5",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "118.5"
+},
+{
+"displayValue": "118.4",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "118.40909"
+},
+{
+"displayValue": "+0.1",
+"name": "differential",
+"type": "differential",
+"value": "0.09999999999999432"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "8-2",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "MIA",
+"displayName": "Miami Heat",
+"id": "14",
+"location": "Miami",
+"name": "Heat",
+"seed": "3",
+"shortDisplayName": "Heat"
+}
+},
+{
+"stats": [
+{
+"displayValue": "14",
+"name": "wins",
+"type": "wins",
+"value": "14.0"
+},
+{
+"displayValue": "8",
+"name": "losses",
+"type": "losses",
+"value": "8.0"
+},
+{
+"displayValue": ".636",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.6363636"
+},
+{
+"displayValue": "3",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "3.0"
+},
+{
+"displayValue": "6-5",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "8-3",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "1-0",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "10-7",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "111.1",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "111.09091"
+},
+{
+"displayValue": "106.1",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "106.09091"
+},
+{
+"displayValue": "+5.0",
+"name": "differential",
+"type": "differential",
+"value": "5.0"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "6-4",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "DET",
+"displayName": "Detroit Pistons",
+"id": "8",
+"location": "Detroit",
+"name": "Pistons",
+"seed": "4",
+"shortDisplayName": "Pistons"
+}
+},
+{
+"stats": [
+{
+"displayValue": "14",
+"name": "wins",
+"type": "wins",
+"value": "14.0"
+},
+{
+"displayValue": "9",
+"name": "losses",
+"type": "losses",
+"value": "9.0"
+},
+{
+"displayValue": ".609",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.6086956"
+},
+{
+"displayValue": "3.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "3.5"
+},
+{
+"displayValue": "6-5",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "8-4",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "5-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "13-5",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "114.2",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "114.17391"
+},
+{
+"displayValue": "111.6",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "111.565216"
+},
+{
+"displayValue": "+2.6",
+"name": "differential",
+"type": "differential",
+"value": "2.6000000000000085"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "7-3",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "ATL",
+"displayName": "Atlanta Hawks",
+"id": "1",
+"location": "Atlanta",
+"name": "Hawks",
+"seed": "5",
+"shortDisplayName": "Hawks"
+}
+},
+{
+"stats": [
+{
+"displayValue": "11",
+"name": "wins",
+"type": "wins",
+"value": "11.0"
+},
+{
+"displayValue": "10",
+"name": "losses",
+"type": "losses",
+"value": "10.0"
+},
+{
+"displayValue": ".524",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.52380955"
+},
+{
+"displayValue": "5.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "5.5"
+},
+{
+"displayValue": "1-6",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "10-4",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "1-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "8-7",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "108.2",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "108.190475"
+},
+{
+"displayValue": "109.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "109.666664"
+},
+{
+"displayValue": "-1.5",
+"name": "differential",
+"type": "differential",
+"value": "-1.5"
+},
+{
+"displayValue": "W4",
+"name": "streak",
+"type": "streak",
+"value": "4.0"
+},
+{
+"displayValue": "7-3",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "ORL",
+"displayName": "Orlando Magic",
+"id": "19",
+"location": "Orlando",
+"name": "Magic",
+"seed": "6",
+"shortDisplayName": "Magic"
+}
+},
+{
+"stats": [
+{
+"displayValue": "12",
+"name": "wins",
+"type": "wins",
+"value": "12.0"
+},
+{
+"displayValue": "11",
+"name": "losses",
+"type": "losses",
+"value": "11.0"
+},
+{
+"displayValue": ".522",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.5217391"
+},
+{
+"displayValue": "5.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "5.5"
+},
+{
+"displayValue": "7-6",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "5-5",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "3-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "10-11",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "109.5",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "109.478264"
+},
+{
+"displayValue": "106.5",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "106.478264"
+},
+{
+"displayValue": "+3.0",
+"name": "differential",
+"type": "differential",
+"value": "3.0"
+},
+{
+"displayValue": "L5",
+"name": "streak",
+"type": "streak",
+"value": "-5.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "NY",
+"displayName": "New York Knicks",
+"id": "18",
+"location": "New York",
+"name": "Knicks",
+"seed": "7",
+"shortDisplayName": "Knicks"
+}
+},
+{
+"stats": [
+{
+"displayValue": "10",
+"name": "wins",
+"type": "wins",
+"value": "10.0"
+},
+{
+"displayValue": "13",
+"name": "losses",
+"type": "losses",
+"value": "13.0"
+},
+{
+"displayValue": ".435",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.4347826"
+},
+{
+"displayValue": "7.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "7.5"
+},
+{
+"displayValue": "7-6",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "3-7",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "4-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "8-10",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "116.4",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "116.391304"
+},
+{
+"displayValue": "117.1",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "117.08696"
+},
+{
+"displayValue": "-0.7",
+"name": "differential",
+"type": "differential",
+"value": "-0.6999999999999886"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "CLE",
+"displayName": "Cleveland Cavaliers",
+"id": "5",
+"location": "Cleveland",
+"name": "Cavaliers",
+"seed": "8",
+"shortDisplayName": "Cavaliers"
+}
+},
+{
+"stats": [
+{
+"displayValue": "9",
+"name": "wins",
+"type": "wins",
+"value": "9.0"
+},
+{
+"displayValue": "13",
+"name": "losses",
+"type": "losses",
+"value": "13.0"
+},
+{
+"displayValue": ".409",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.4090909"
+},
+{
+"displayValue": "8",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "8.0"
+},
+{
+"displayValue": "5-7",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "4-6",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "1-4",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "7-7",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "112.6",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "112.63636"
+},
+{
+"displayValue": "111.5",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "111.5"
+},
+{
+"displayValue": "+1.1",
+"name": "differential",
+"type": "differential",
+"value": "1.0999999999999943"
+},
+{
+"displayValue": "W1",
+"name": "streak",
+"type": "streak",
+"value": "1.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "TOR",
+"displayName": "Toronto Raptors",
+"id": "28",
+"location": "Toronto",
+"name": "Raptors",
+"seed": "9",
+"shortDisplayName": "Raptors"
+}
+},
+{
+"stats": [
+{
+"displayValue": "9",
+"name": "wins",
+"type": "wins",
+"value": "9.0"
+},
+{
+"displayValue": "14",
+"name": "losses",
+"type": "losses",
+"value": "14.0"
+},
+{
+"displayValue": ".391",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.39130434"
+},
+{
+"displayValue": "8.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "8.5"
+},
+{
+"displayValue": "4-6",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "5-7",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "1-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "6-10",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "113.3",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "113.304344"
+},
+{
+"displayValue": "114.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "114.695656"
+},
+{
+"displayValue": "-1.4",
+"name": "differential",
+"type": "differential",
+"value": "-1.4000000000000057"
+},
+{
+"displayValue": "W3",
+"name": "streak",
+"type": "streak",
+"value": "3.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "IND",
+"displayName": "Indiana Pacers",
+"id": "11",
+"location": "Indiana",
+"name": "Pacers",
+"seed": "10",
+"shortDisplayName": "Pacers"
+}
+},
+{
+"stats": [
+{
+"displayValue": "8",
+"name": "wins",
+"type": "wins",
+"value": "8.0"
+},
+{
+"displayValue": "14",
+"name": "losses",
+"type": "losses",
+"value": "14.0"
+},
+{
+"displayValue": ".364",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.36363637"
+},
+{
+"displayValue": "9",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "9.0"
+},
+{
+"displayValue": "4-8",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "4-6",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "3-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "7-12",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "114.6",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "114.59091"
+},
+{
+"displayValue": "121.1",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "121.09091"
+},
+{
+"displayValue": "-6.5",
+"name": "differential",
+"type": "differential",
+"value": "-6.5"
+},
+{
+"displayValue": "L2",
+"name": "streak",
+"type": "streak",
+"value": "-2.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "CHI",
+"displayName": "Chicago Bulls",
+"id": "4",
+"location": "Chicago",
+"name": "Bulls",
+"seed": "11",
+"shortDisplayName": "Bulls"
+}
+},
+{
+"stats": [
+{
+"displayValue": "8",
+"name": "wins",
+"type": "wins",
+"value": "8.0"
+},
+{
+"displayValue": "15",
+"name": "losses",
+"type": "losses",
+"value": "15.0"
+},
+{
+"displayValue": ".348",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.3478261"
+},
+{
+"displayValue": "9.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "9.5"
+},
+{
+"displayValue": "3-7",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "5-8",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "3-6",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "8-12",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "110.1",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "110.08696"
+},
+{
+"displayValue": "116.3",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "116.347824"
+},
+{
+"displayValue": "-6.2",
+"name": "differential",
+"type": "differential",
+"value": "-6.200000000000003"
+},
+{
+"displayValue": "W1",
+"name": "streak",
+"type": "streak",
+"value": "1.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "WSH",
+"displayName": "Washington Wizards",
+"id": "27",
+"location": "Washington",
+"name": "Wizards",
+"seed": "12",
+"shortDisplayName": "Wizards"
+}
+},
+{
+"stats": [
+{
+"displayValue": "7",
+"name": "wins",
+"type": "wins",
+"value": "7.0"
+},
+{
+"displayValue": "15",
+"name": "losses",
+"type": "losses",
+"value": "15.0"
+},
+{
+"displayValue": ".318",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.3181818"
+},
+{
+"displayValue": "10",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "10.0"
+},
+{
+"displayValue": "1-7",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "6-8",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "0-4",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "5-11",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "110.9",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "110.86364"
+},
+{
+"displayValue": "116.9",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "116.90909"
+},
+{
+"displayValue": "-6.0",
+"name": "differential",
+"type": "differential",
+"value": "-6.0"
+},
+{
+"displayValue": "W2",
+"name": "streak",
+"type": "streak",
+"value": "2.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "BKN",
+"displayName": "Brooklyn Nets",
+"id": "17",
+"location": "Brooklyn",
+"name": "Nets",
+"seed": "13",
+"shortDisplayName": "Nets"
+}
+},
+{
+"stats": [
+{
+"displayValue": "5",
+"name": "wins",
+"type": "wins",
+"value": "5.0"
+},
+{
+"displayValue": "16",
+"name": "losses",
+"type": "losses",
+"value": "16.0"
+},
+{
+"displayValue": ".238",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.23809524"
+},
+{
+"displayValue": "11.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "11.5"
+},
+{
+"displayValue": "4-7",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "1-9",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "3-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "5-12",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "102.7",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "102.666664"
+},
+{
+"displayValue": "110.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "110.666664"
+},
+{
+"displayValue": "-8.0",
+"name": "differential",
+"type": "differential",
+"value": "-8.0"
+},
+{
+"displayValue": "L2",
+"name": "streak",
+"type": "streak",
+"value": "-2.0"
+},
+{
+"displayValue": "1-9",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "CHA",
+"displayName": "Charlotte Hornets",
+"id": "30",
+"location": "Charlotte",
+"name": "Hornets",
+"seed": "14",
+"shortDisplayName": "Hornets"
+}
+},
+{
+"stats": [
+{
+"displayValue": "5",
+"name": "wins",
+"type": "wins",
+"value": "5.0"
+},
+{
+"displayValue": "19",
+"name": "losses",
+"type": "losses",
+"value": "19.0"
+},
+{
+"displayValue": ".208",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.20833333"
+},
+{
+"displayValue": "13",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "13.0"
+},
+{
+"displayValue": "4-9",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "1-10",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "1-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "3-14",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "110.2",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "110.166664"
+},
+{
+"displayValue": "119.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "119.666664"
+},
+{
+"displayValue": "-9.5",
+"name": "differential",
+"type": "differential",
+"value": "-9.5"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "MIL",
+"displayName": "Milwaukee Bucks",
+"id": "15",
+"location": "Milwaukee",
+"name": "Bucks",
+"seed": "15",
+"shortDisplayName": "Bucks"
+}
+}
+],
+"id": "0",
+"name": "overall"
+}
+},
+{
+"abbreviation": "West",
+"groupId": 0,
+"name": "Western Conference",
+"standings": {
+"displayName": "Standings",
+"entries": [
+{
+"stats": [
+{
+"displayValue": "20",
+"name": "wins",
+"type": "wins",
+"value": "20.0"
+},
+{
+"displayValue": "5",
+"name": "losses",
+"type": "losses",
+"value": "5.0"
+},
+{
+"displayValue": ".800",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.8"
+},
+{
+"displayValue": "-",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "0.0"
+},
+{
+"displayValue": "10-3",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "10-2",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "5-1",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "17-3",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "117.4",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "117.44"
+},
+{
+"displayValue": "106.8",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "106.76"
+},
+{
+"displayValue": "+10.6",
+"name": "differential",
+"type": "differential",
+"value": "10.600000000000009"
+},
+{
+"displayValue": "W3",
+"name": "streak",
+"type": "streak",
+"value": "3.0"
+},
+{
+"displayValue": "8-2",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "SA",
+"displayName": "San Antonio Spurs",
+"id": "24",
+"location": "San Antonio",
+"name": "Spurs",
+"seed": "1",
+"shortDisplayName": "Spurs"
+}
+},
+{
+"stats": [
+{
+"displayValue": "18",
+"name": "wins",
+"type": "wins",
+"value": "18.0"
+},
+{
+"displayValue": "5",
+"name": "losses",
+"type": "losses",
+"value": "5.0"
+},
+{
+"displayValue": ".783",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.7826087"
+},
+{
+"displayValue": "1",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "1.0"
+},
+{
+"displayValue": "13-1",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "5-4",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "2-1",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "10-4",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "118.4",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "118.391304"
+},
+{
+"displayValue": "109.1",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "109.13043"
+},
+{
+"displayValue": "+9.3",
+"name": "differential",
+"type": "differential",
+"value": "9.300000000000011"
+},
+{
+"displayValue": "W6",
+"name": "streak",
+"type": "streak",
+"value": "6.0"
+},
+{
+"displayValue": "8-2",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "HOU",
+"displayName": "Houston Rockets",
+"id": "10",
+"location": "Houston",
+"name": "Rockets",
+"seed": "2",
+"shortDisplayName": "Rockets"
+}
+},
+{
+"stats": [
+{
+"displayValue": "18",
+"name": "wins",
+"type": "wins",
+"value": "18.0"
+},
+{
+"displayValue": "5",
+"name": "losses",
+"type": "losses",
+"value": "5.0"
+},
+{
+"displayValue": ".783",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.7826087"
+},
+{
+"displayValue": "1",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "1.0"
+},
+{
+"displayValue": "8-2",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "10-3",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "6-1",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "12-5",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "117.3",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "117.347824"
+},
+{
+"displayValue": "111.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "111.695656"
+},
+{
+"displayValue": "+5.6",
+"name": "differential",
+"type": "differential",
+"value": "5.599999999999994"
+},
+{
+"displayValue": "W2",
+"name": "streak",
+"type": "streak",
+"value": "2.0"
+},
+{
+"displayValue": "7-3",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "LAL",
+"displayName": "Los Angeles Lakers",
+"id": "13",
+"location": "Los Angeles",
+"name": "Lakers",
+"seed": "3",
+"shortDisplayName": "Lakers"
+}
+},
+{
+"stats": [
+{
+"displayValue": "18",
+"name": "wins",
+"type": "wins",
+"value": "18.0"
+},
+{
+"displayValue": "6",
+"name": "losses",
+"type": "losses",
+"value": "6.0"
+},
+{
+"displayValue": ".750",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.75"
+},
+{
+"displayValue": "1.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "1.5"
+},
+{
+"displayValue": "10-4",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "8-2",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "5-0",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "13-3",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "115.6",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "115.625"
+},
+{
+"displayValue": "106.3",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "106.333336"
+},
+{
+"displayValue": "+9.3",
+"name": "differential",
+"type": "differential",
+"value": "9.299999999999997"
+},
+{
+"displayValue": "W4",
+"name": "streak",
+"type": "streak",
+"value": "4.0"
+},
+{
+"displayValue": "8-2",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "MIN",
+"displayName": "Minnesota Timberwolves",
+"id": "16",
+"location": "Minnesota",
+"name": "Timberwolves",
+"seed": "4",
+"shortDisplayName": "Timberwolves"
+}
+},
+{
+"stats": [
+{
+"displayValue": "15",
+"name": "wins",
+"type": "wins",
+"value": "15.0"
+},
+{
+"displayValue": "8",
+"name": "losses",
+"type": "losses",
+"value": "8.0"
+},
+{
+"displayValue": ".652",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.65217394"
+},
+{
+"displayValue": "4",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "4.0"
+},
+{
+"displayValue": "7-4",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "8-4",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "5-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "13-7",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "114.8",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "114.78261"
+},
+{
+"displayValue": "109.3",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "109.304344"
+},
+{
+"displayValue": "+5.5",
+"name": "differential",
+"type": "differential",
+"value": "5.5"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "6-4",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "POR",
+"displayName": "Portland Trail Blazers",
+"id": "22",
+"location": "Portland",
+"name": "Trail Blazers",
+"seed": "5",
+"shortDisplayName": "Trail Blazers"
+}
+},
+{
+"stats": [
+{
+"displayValue": "16",
+"name": "wins",
+"type": "wins",
+"value": "16.0"
+},
+{
+"displayValue": "9",
+"name": "losses",
+"type": "losses",
+"value": "9.0"
+},
+{
+"displayValue": ".640",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.64"
+},
+{
+"displayValue": "4",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "4.0"
+},
+{
+"displayValue": "5-6",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "11-3",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "1-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "11-6",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "114.8",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "114.76"
+},
+{
+"displayValue": "108.5",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "108.48"
+},
+{
+"displayValue": "+6.3",
+"name": "differential",
+"type": "differential",
+"value": "6.299999999999997"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "MEM",
+"displayName": "Memphis Grizzlies",
+"id": "29",
+"location": "Memphis",
+"name": "Grizzlies",
+"seed": "6",
+"shortDisplayName": "Grizzlies"
+}
+},
+{
+"stats": [
+{
+"displayValue": "12",
+"name": "wins",
+"type": "wins",
+"value": "12.0"
+},
+{
+"displayValue": "9",
+"name": "losses",
+"type": "losses",
+"value": "9.0"
+},
+{
+"displayValue": ".571",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.5714286"
+},
+{
+"displayValue": "6",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "6.0"
+},
+{
+"displayValue": "5-4",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "6-5",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "1-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "8-6",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "114.2",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "114.190475"
+},
+{
+"displayValue": "114.6",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "114.57143"
+},
+{
+"displayValue": "-0.4",
+"name": "differential",
+"type": "differential",
+"value": "-0.3999999999999915"
+},
+{
+"displayValue": "W1",
+"name": "streak",
+"type": "streak",
+"value": "1.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "DEN",
+"displayName": "Denver Nuggets",
+"id": "7",
+"location": "Denver",
+"name": "Nuggets",
+"seed": "7",
+"shortDisplayName": "Nuggets"
+}
+},
+{
+"stats": [
+{
+"displayValue": "12",
+"name": "wins",
+"type": "wins",
+"value": "12.0"
+},
+{
+"displayValue": "10",
+"name": "losses",
+"type": "losses",
+"value": "10.0"
+},
+{
+"displayValue": ".545",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.54545456"
+},
+{
+"displayValue": "6.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "6.5"
+},
+{
+"displayValue": "7-5",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "5-5",
+"name": "Road",
+"type": "road",
+"value": 1
+},
+{
+"displayValue": "1-4",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "8-6",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "112.0",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "111.954544"
+},
+{
+"displayValue": "112.7",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "112.72727"
+},
+{
+"displayValue": "-0.7",
+"name": "differential",
+"type": "differential",
+"value": "-0.7000000000000028"
+},
+{
+"displayValue": "L3",
+"name": "streak",
+"type": "streak",
+"value": "-3.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "DAL",
+"displayName": "Dallas Mavericks",
+"id": "6",
+"location": "Dallas",
+"name": "Mavericks",
+"seed": "8",
+"shortDisplayName": "Mavericks"
+}
+},
+{
+"stats": [
+{
+"displayValue": "12",
+"name": "wins",
+"type": "wins",
+"value": "12.0"
+},
+{
+"displayValue": "10",
+"name": "losses",
+"type": "losses",
+"value": "10.0"
+},
+{
+"displayValue": ".545",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.54545456"
+},
+{
+"displayValue": "6.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "6.5"
+},
+{
+"displayValue": "9-2",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "3-8",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "5-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "9-10",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "111.3",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "111.318184"
+},
+{
+"displayValue": "112.1",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "112.13636"
+},
+{
+"displayValue": "-0.8",
+"name": "differential",
+"type": "differential",
+"value": "-0.7999999999999972"
+},
+{
+"displayValue": "W1",
+"name": "streak",
+"type": "streak",
+"value": "1.0"
+},
+{
+"displayValue": "4-6",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "GS",
+"displayName": "Golden State Warriors",
+"id": "9",
+"location": "Golden State",
+"name": "Warriors",
+"seed": "9",
+"shortDisplayName": "Warriors"
+}
+},
+{
+"stats": [
+{
+"displayValue": "11",
+"name": "wins",
+"type": "wins",
+"value": "11.0"
+},
+{
+"displayValue": "12",
+"name": "losses",
+"type": "losses",
+"value": "12.0"
+},
+{
+"displayValue": ".478",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.47826087"
+},
+{
+"displayValue": "8",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "8.0"
+},
+{
+"displayValue": "6-4",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "5-8",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "1-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "7-7",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 1
+},
+{
+"displayValue": "112.7",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "112.652176"
+},
+{
+"displayValue": "111.0",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "111.0"
+},
+{
+"displayValue": "+1.7",
+"name": "differential",
+"type": "differential",
+"value": "1.7000000000000028"
+},
+{
+"displayValue": "L2",
+"name": "streak",
+"type": "streak",
+"value": "-2.0"
+},
+{
+"displayValue": "3-7",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "OKC",
+"displayName": "Oklahoma City Thunder",
+"id": "25",
+"location": "Oklahoma City",
+"name": "Thunder",
+"seed": "10",
+"shortDisplayName": "Thunder"
+}
+},
+{
+"stats": [
+{
+"displayValue": "10",
+"name": "wins",
+"type": "wins",
+"value": "10.0"
+},
+{
+"displayValue": "12",
+"name": "losses",
+"type": "losses",
+"value": "12.0"
+},
+{
+"displayValue": ".455",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.45454547"
+},
+{
+"displayValue": "8.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "8.5"
+},
+{
+"displayValue": "6-6",
+"name": "Home",
+"type": "home",
+"value": 1
+},
+{
+"displayValue": "4-6",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "4-3",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 1
+},
+{
+"displayValue": "8-12",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "112.2",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "112.22727"
+},
+{
+"displayValue": "114.0",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "113.954544"
+},
+{
+"displayValue": "-1.8",
+"name": "differential",
+"type": "differential",
+"value": "-1.7999999999999972"
+},
+{
+"displayValue": "L1",
+"name": "streak",
+"type": "streak",
+"value": "-1.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "PHX",
+"displayName": "Phoenix Suns",
+"id": "21",
+"location": "Phoenix",
+"name": "Suns",
+"seed": "11",
+"shortDisplayName": "Suns"
+}
+},
+{
+"stats": [
+{
+"displayValue": "7",
+"name": "wins",
+"type": "wins",
+"value": "7.0"
+},
+{
+"displayValue": "17",
+"name": "losses",
+"type": "losses",
+"value": "17.0"
+},
+{
+"displayValue": ".292",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.29166666"
+},
+{
+"displayValue": "12.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "12.5"
+},
+{
+"displayValue": "4-10",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "3-7",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "1-2",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "6-14",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "114.4",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "114.375"
+},
+{
+"displayValue": "120.8",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "120.75"
+},
+{
+"displayValue": "-6.4",
+"name": "differential",
+"type": "differential",
+"value": "-6.3999999999999915"
+},
+{
+"displayValue": "L2",
+"name": "streak",
+"type": "streak",
+"value": "-2.0"
+},
+{
+"displayValue": "3-7",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "NO",
+"displayName": "New Orleans Pelicans",
+"id": "3",
+"location": "New Orleans",
+"name": "Pelicans",
+"seed": "12",
+"shortDisplayName": "Pelicans"
+}
+},
+{
+"stats": [
+{
+"displayValue": "6",
+"name": "wins",
+"type": "wins",
+"value": "6.0"
+},
+{
+"displayValue": "18",
+"name": "losses",
+"type": "losses",
+"value": "18.0"
+},
+{
+"displayValue": ".250",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.25"
+},
+{
+"displayValue": "13.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "13.5"
+},
+{
+"displayValue": "3-10",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "3-8",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "0-4",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "5-16",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "109.5",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "109.458336"
+},
+{
+"displayValue": "114.8",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "114.75"
+},
+{
+"displayValue": "-5.3",
+"name": "differential",
+"type": "differential",
+"value": "-5.299999999999997"
+},
+{
+"displayValue": "W1",
+"name": "streak",
+"type": "streak",
+"value": "1.0"
+},
+{
+"displayValue": "5-5",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 1
+}
+],
+"team": {
+"abbreviation": "UTAH",
+"displayName": "Utah Jazz",
+"id": "26",
+"location": "Utah",
+"name": "Jazz",
+"seed": "13",
+"shortDisplayName": "Jazz"
+}
+},
+{
+"stats": [
+{
+"displayValue": "5",
+"name": "wins",
+"type": "wins",
+"value": "5.0"
+},
+{
+"displayValue": "17",
+"name": "losses",
+"type": "losses",
+"value": "17.0"
+},
+{
+"displayValue": ".227",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.22727273"
+},
+{
+"displayValue": "13.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "13.5"
+},
+{
+"displayValue": "4-6",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "1-11",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "2-5",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "4-15",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "109.3",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "109.318184"
+},
+{
+"displayValue": "114.9",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "114.90909"
+},
+{
+"displayValue": "-5.6",
+"name": "differential",
+"type": "differential",
+"value": "-5.6000000000000085"
+},
+{
+"displayValue": "L2",
+"name": "streak",
+"type": "streak",
+"value": "-2.0"
+},
+{
+"displayValue": "1-9",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "LAC",
+"displayName": "LA Clippers",
+"id": "12",
+"location": "LA",
+"name": "Clippers",
+"seed": "14",
+"shortDisplayName": "Clippers"
+}
+},
+{
+"stats": [
+{
+"displayValue": "2",
+"name": "wins",
+"type": "wins",
+"value": "2.0"
+},
+{
+"displayValue": "20",
+"name": "losses",
+"type": "losses",
+"value": "20.0"
+},
+{
+"displayValue": ".091",
+"name": "winPercent",
+"type": "winpercent",
+"value": "0.09090909"
+},
+{
+"displayValue": "16.5",
+"name": "gamesBehind",
+"type": "gamesbehind",
+"value": "16.5"
+},
+{
+"displayValue": "1-12",
+"name": "Home",
+"type": "home",
+"value": 0
+},
+{
+"displayValue": "1-8",
+"name": "Road",
+"type": "road",
+"value": 0
+},
+{
+"displayValue": "0-6",
+"name": "vs. Div.",
+"type": "vsdiv",
+"value": 0
+},
+{
+"displayValue": "1-18",
+"name": "vs. Conf.",
+"type": "vsconf",
+"value": 0
+},
+{
+"displayValue": "106.0",
+"name": "avgPointsFor",
+"type": "avgpointsfor",
+"value": "106.0"
+},
+{
+"displayValue": "119.0",
+"name": "avgPointsAgainst",
+"type": "avgpointsagainst",
+"value": "119.0"
+},
+{
+"displayValue": "-13.0",
+"name": "differential",
+"type": "differential",
+"value": "-13.0"
+},
+{
+"displayValue": "L6",
+"name": "streak",
+"type": "streak",
+"value": "-6.0"
+},
+{
+"displayValue": "1-9",
+"name": "Last Ten Games",
+"type": "lasttengames",
+"value": 0
+}
+],
+"team": {
+"abbreviation": "SAC",
+"displayName": "Sacramento Kings",
+"id": "23",
+"location": "Sacramento",
+"name": "Kings",
+"seed": "15",
+"shortDisplayName": "Kings"
+}
+}
+],
+"id": "0",
+"name": "overall"
+}
+}
+],
+"name": "National Basketball Association"
+}
+}
+}

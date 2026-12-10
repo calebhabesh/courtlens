@@ -584,6 +584,9 @@ def _calendar(payload: dict[str, Any]) -> list[str] | None:
     days = leagues[0].get("calendar")
     if not isinstance(days, list) or leagues[0].get("calendarType") != "day":
         return None
+    # A blacklist lists the days without games; read as game days it would mislead the strip.
+    if leagues[0].get("calendarIsWhitelist") is False:
+        return None
     eastern = ZoneInfo("America/New_York")
     out = set()
     for day in days[:400]:

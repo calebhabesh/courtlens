@@ -126,6 +126,30 @@ roughly 3 MB of receipts plus about 2.8 MB per roster change within the window. 
 exception to indefinite raw retention for this operational source only: the bundles feed no
 sealed statistic, forecast or evaluation.
 
+## ESPN's other hosts, while ESPN refuses the site API
+
+From 2026-12-02 ESPN's edge refuses `site.api.espn.com` to every Oracle Cloud address, so to the VPS
+and to any address it could move to (docs/deployment.md#the-espn-gate). On 2026-12-10 the owner
+chose to read the same documents from the two ESPN hosts that still answer it, through
+`services/espn_sources.py`:
+
+- `cdn.espn.com` (`/core/nba/...?xhr=1`, the JSON behind espn.com's pages): Live's scoreboards, game
+  summaries and standings, and the Win Probability seal's scoreboards and summaries. Its robots.txt
+  disallows every robot; under v3 that is recorded, not a refusal. It answers a browser-check
+  challenge with an empty 202, which the ESPN gate treats as a refusal: CourtLens never answers it.
+- `sports.core.api.espn.com`: the league injury report (30 team lists, the v3 injury list and the
+  v3 athlete list, rebuilt in the site API's shape) and, in `refresh-espn-rosters`, each team's
+  season athlete list with ESPN's current season and athlete list, keeping active athletes. Its
+  robots.txt is a 403 to every client, so it is recorded as unavailable, as for the site API.
+
+The site API stays first: a read goes to these hosts only while the ESPN gate holds the site API
+back, so CourtLens returns to it by itself when ESPN answers it again. They are not a way around a
+refusal of their own: each host has its own pause, the same identifying user agent and the same
+pacing, and a refused host is not asked again until its pause ends. Each rebuilt document matched
+the site API's answer on 2026-12-10; what they lack (a player's position on the injury report, the
+standings' clinched marker, a final game's injury list) stays unknown. Team schedules and the
+college teams list have no other host and wait for the site API.
+
 ## College schools
 
 `courtlens refresh-college-schools` gives the player header its College fact: the school, its

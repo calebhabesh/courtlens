@@ -48,10 +48,12 @@ class FakeProvider:
     def __init__(self, events=None):
         self.events = events or [event()]
         self.calls = []
+        self.hosts = []
         self.error = None
 
-    def fetch(self, slate, game_id=None):
+    def fetch(self, slate, game_id=None, *, host=None):
         self.calls.append((slate, game_id))
+        self.hosts.append(host)
         if self.error:
             raise self.error
         if game_id:
@@ -63,15 +65,17 @@ class FakeProvider:
             normalized = parse_scoreboard(payload, slate)
         return LiveFetch(json.dumps(payload).encode(), normalized, "http-date", None)
 
-    def fetch_injuries(self):
+    def fetch_injuries(self, *, host=None):
         self.calls.append((None, "injuries"))
+        self.hosts.append(host)
         if self.error:
             raise self.error
         payload = {"injuries": []}
         return LiveFetch(json.dumps(payload).encode(), {"teams": {}}, "http-date", None)
 
-    def fetch_team_schedule(self, team_source_id, year, season_type):
+    def fetch_team_schedule(self, team_source_id, year, season_type, *, host=None):
         self.calls.append((None, f"schedule:{team_source_id}:{year}:{season_type}"))
+        self.hosts.append(host)
         if self.error:
             raise self.error
         from courtlens.domain.live import parse_team_schedule
@@ -80,8 +84,9 @@ class FakeProvider:
         normalized = parse_team_schedule(payload, team_source_id, year, season_type)
         return LiveFetch(json.dumps(payload).encode(), normalized, "http-date", None)
 
-    def fetch_standings(self, year):
+    def fetch_standings(self, year, *, host=None):
         self.calls.append((None, f"standings:{year}"))
+        self.hosts.append(host)
         if self.error:
             raise self.error
         from courtlens.domain.live import parse_standings

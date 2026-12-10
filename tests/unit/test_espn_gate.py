@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from courtlens.live_models import EspnGate, EspnRequestCount, LiveCurrent
 from courtlens.services import espn_gate
 from courtlens.services.espn_gate import API_HOST, Refused, admit, record, report
+from courtlens.services.espn_sources import CDN, CORE
 from courtlens.services.live import read
 from courtlens.services.live_provider import LiveProviderError
 
@@ -161,24 +162,32 @@ def test_a_refusal_on_one_resource_pauses_all_of_them(session):
 # The seal service's client and the scheduled fetcher.
 
 
-def test_the_seal_client_stops_before_sending_while_paused(test_engine):
+def test_the_seal_client_moves_hosts_and_stops_when_every_host_is_paused(test_engine):
     from courtlens.ingestion import espn_win_probability as espn
 
     sent = []
 
     def answer(request: httpx.Request) -> httpx.Response:
-        sent.append(request.url.path)
+        sent.append(request.url.host)
         return httpx.Response(403)
 
     client = espn.Client(gate=test_engine)
     client.http = httpx.Client(transport=httpx.MockTransport(answer))
     client.last = -100.0
+    # The site API refuses, so the CDN is asked; it refuses too, which ends the read.
     with pytest.raises(espn.Denied, match="http 403"):
         client.get("scoreboard", {"dates": "20261202"})
+    assert sent == [API_HOST, CDN]
+    # Both are paused now: a summary (site API or CDN) is not sent anywhere.
     client.last = -100.0
     with pytest.raises(espn.Denied, match="espn_paused"):
+        client.get("summary", {"event": "401"})
+    assert sent == [API_HOST, CDN]
+    # The injury report's other host has not refused, so it is asked; nothing else is.
+    client.last = -100.0
+    with pytest.raises(espn.Denied, match="http 403"):
         client.get("injuries", {})
-    assert len(sent) == 1
+    assert sent == [API_HOST, CDN, CORE]
 
 
 def test_the_scheduled_fetcher_ignores_robots_and_stops_on_a_pause(session, tmp_path, monkeypatch):

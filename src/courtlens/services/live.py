@@ -5,9 +5,11 @@ report) and fetches ESPN first when that copy is stale. Concurrent readers of on
 a single fetch through a session advisory lock; a reader that finds the lock taken serves the
 cached copy. Failures back off per resource and keep the last good copy.
 
-Every fetch first passes the ESPN gate (services/espn_gate.py): no request while ESPN's last
-answer was a refusal, and at most a budgeted number an hour of resources never read before, so a
-crawler walking dates cannot turn into thousands of ESPN requests (2026-11-29).
+Every fetch first passes the ESPN gate (services/espn_gate.py): no request to a host while its
+last answer was a refusal, and at most a budgeted number an hour of resources never read before,
+so a crawler walking dates cannot turn into thousands of ESPN requests (2026-11-29). A resource the
+gate holds the site API back for is read from ESPN's CDN or core API instead, when either carries
+it (services/espn_sources.py); team schedules have no other host.
 
 Freshness follows what can still change: games in progress refresh every 20 seconds, upcoming
 games every few minutes, and a final read is never fetched again. Final reads are also appended,
@@ -32,7 +34,7 @@ from sqlalchemy.orm import Session
 
 from courtlens.domain.live import LIVE_PARSER_VERSION
 from courtlens.live_models import LiveContent, LiveCurrent, LiveObservation
-from courtlens.services import espn_gate
+from courtlens.services import espn_gate, espn_sources
 from courtlens.services.live_identity import bind_identities
 from courtlens.services.live_provider import LiveFetch, LiveProviderError
 
@@ -51,14 +53,14 @@ SETTLED = {"final", "postponed", "cancelled"}
 
 
 class Provider(Protocol):
-    def fetch(self, slate: date, game_id: str | None = None) -> LiveFetch: ...
+    def fetch(self, slate: date, game_id: str | None = None, *, host: str = ...) -> LiveFetch: ...
 
-    def fetch_injuries(self) -> LiveFetch: ...
+    def fetch_injuries(self, *, host: str = ...) -> LiveFetch: ...
 
-    def fetch_standings(self, year: int) -> LiveFetch: ...
+    def fetch_standings(self, year: int, *, host: str = ...) -> LiveFetch: ...
 
     def fetch_team_schedule(
-        self, team_source_id: str, year: int, season_type: int
+        self, team_source_id: str, year: int, season_type: int, *, host: str = ...
     ) -> LiveFetch: ...
 
 
@@ -230,13 +232,28 @@ def _retain(
     return observation.id, digest
 
 
-def _fetch(provider: Provider, resource: str, slate: date | None, game_id: str | None) -> LiveFetch:
+def hosts(resource: str) -> tuple[str, ...]:
+    """The ESPN hosts that carry a resource, in the order they are asked."""
     if resource.startswith("standings:"):
-        return provider.fetch_standings(int(resource[10:]))
+        return espn_sources.hosts("standings", {"season": resource[10:]})
+    if resource.startswith("schedule:"):
+        return espn_sources.hosts("schedule", {})
+    if resource == "injuries":
+        return espn_sources.hosts("injuries", {})
+    return espn_sources.hosts("scoreboard", {})
+
+
+def _fetch(
+    provider: Provider, resource: str, slate: date | None, game_id: str | None, host: str
+) -> LiveFetch:
+    if resource.startswith("standings:"):
+        return provider.fetch_standings(int(resource[10:]), host=host)
     if resource.startswith("schedule:"):
         _, team, year, season_type = resource.split(":")
-        return provider.fetch_team_schedule(team, int(year), int(season_type))
-    return provider.fetch_injuries() if slate is None else provider.fetch(slate, game_id)
+        return provider.fetch_team_schedule(team, int(year), int(season_type), host=host)
+    if slate is None:
+        return provider.fetch_injuries(host=host)
+    return provider.fetch(slate, game_id, host=host)
 
 
 def _refresh(
@@ -248,31 +265,35 @@ def _refresh(
     now: datetime,
     gate: Engine | Connection,
 ) -> tuple[LiveCurrent | None, str | None]:
-    """Fetch one resource through the ESPN gate: the row, and the gate's reason if it said no."""
+    """Fetch one resource through the ESPN gate: the row, and the gate's reason if it said no.
+
+    The gate is asked for each host that carries the resource in turn; a host it holds paused, or
+    one that fails, passes the read to the next (services/espn_sources.py).
+    """
     existing = session.get(LiveCurrent, resource)
     try:
-        espn_gate.admit(
+        result, _ = espn_sources.through_gate(
+            hosts(resource),
+            lambda host: _fetch(provider, resource, slate, game_id, host),
             gate,
-            espn_gate.API_HOST,
             visitor=True,
             new_read=existing is None or existing.acquired_at is None,
             now=now,
         )
     except espn_gate.Refused as refusal:
-        # Nothing was sent, so the resource's own back-off and last error stay as they were.
+        # The gate stopped the last host, so the resource's own back-off and error stand.
         return existing, refusal.reason
-    current = existing or LiveCurrent(resource=resource, failures=0)
-    session.add(current)
-    current.attempted_at = now
-    try:
-        result = _fetch(provider, resource, slate, game_id)
     except LiveProviderError as exc:
-        espn_gate.record(gate, espn_gate.API_HOST, exc.status, retry_after=exc.retry_after, now=now)
+        current = existing or LiveCurrent(resource=resource, failures=0)
+        session.add(current)
+        current.attempted_at = now
         current.failures = (current.failures or 0) + 1
         current.error = str(exc)[:100]
         session.commit()
         return current, None
-    espn_gate.record(gate, espn_gate.API_HOST, 200, now=now)
+    current = existing or LiveCurrent(resource=resource, failures=0)
+    session.add(current)
+    current.attempted_at = now
     normalized = {
         **bind_identities(session, result.normalized),
         "parser_version": LIVE_PARSER_VERSION,

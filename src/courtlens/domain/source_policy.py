@@ -161,6 +161,26 @@ ADMITTED_SOURCES: tuple[AdmittedSource, ...] = (
         5,
         "ESPN",
     ),
+    # While ESPN refuses site.api.espn.com to Oracle Cloud (2026-12-02 on): the same documents
+    # from ESPN's two hosts that still answer (services/espn_sources.py).
+    AdmittedSource(
+        "espn_cdn",
+        "ESPN page JSON: scoreboards, game summaries, standings",
+        "cdn.espn.com",
+        "fallback",
+        ("live", "win_probability"),
+        5,
+        "ESPN",
+    ),
+    AdmittedSource(
+        "espn_core_api",
+        "ESPN core API: injury report, team rosters",
+        "sports.core.api.espn.com",
+        "fallback",
+        ("injuries", "rosters"),
+        5,
+        "ESPN",
+    ),
     AdmittedSource(
         "wikipedia_transactions",
         "Wikipedia NBA season transactions",

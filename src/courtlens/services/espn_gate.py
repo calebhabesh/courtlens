@@ -6,16 +6,19 @@ ESPN as it was asked for: about 2,100 reads on 2026-11-29, against fewer than 20
 day. Then every caller kept asking: each Live resource on its own back-off, the seal service
 every 30 minutes, the rosters job every 6 hours. The gate stops both.
 
-- A refusal (401, 403 or 429) from an ESPN host pauses that host for every caller in every
-  container: 15 minutes, then 30, then an hour for as long as the refusals last, or longer when
-  the host sends Retry-After. When a pause ends, the next caller's request is the probe, and the
-  pause is extended while it is out; any answer that is not a refusal ends the pause.
+- A refusal (401, 403 or 429, or the empty 202 that ESPN's CDN sends as a bot challenge) from
+  an ESPN host pauses that host for every caller in every container: 15 minutes, then 30, then
+  an hour for as long as the refusals last, or longer when the host sends Retry-After. When a
+  pause ends, the next caller's request is the probe, and the pause is extended while it is out;
+  any answer that is not a refusal ends the pause.
 - Reads a visitor sets off (the Live API) may fetch at most 30 resources an hour, and 240 a
   day, that CourtLens has never read. A resource it has read refreshes on its own schedule, and
   scheduled jobs run on theirs, so neither is budgeted; both are counted, for job health.
 
 A refused robots.txt is not a refusal: site.api.espn.com answers that path with an edge 403 for
 every client. Nothing here evades a refusal (source policy v3); the gate only stops asking.
+Since 2026-12-10 a read the site API is paused for goes to another ESPN host, which the owner chose
+when ESPN refused all of Oracle Cloud; each host keeps its own pause (services/espn_sources.py).
 
 State lives in Postgres, the one store the API, jobs and seal containers share. Each call is
 one short transaction holding the host's row, apart from the caller's session; pass a spare
@@ -35,7 +38,8 @@ from sqlalchemy.dialects import postgresql, sqlite
 from courtlens.live_models import EspnGate, EspnRequestCount
 
 API_HOST = "site.api.espn.com"
-REFUSALS = frozenset({401, 403, 429})
+# 202: the CDN's challenge to prove a browser, which CourtLens never answers.
+REFUSALS = frozenset({202, 401, 403, 429})
 PAUSES = (timedelta(minutes=15), timedelta(minutes=30), timedelta(hours=1))
 LONGEST_RETRY_AFTER = timedelta(hours=6)
 NEW_READS_PER_HOUR = 30

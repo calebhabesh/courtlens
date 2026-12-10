@@ -598,7 +598,11 @@ def _espn_birth_dates() -> tuple[dict[str, str], dict[str, str]]:
             body = json.loads(Path(raw_path).read_bytes())
         except ValueError:
             continue
-        for athlete in body.get("athletes", []) if isinstance(body, dict) else []:
+        # Site API rosters list `athletes`; the core API's athlete list (since 2026-12-10), `items`.
+        listed = (body.get("athletes") or body.get("items") or []) if isinstance(body, dict) else []
+        for athlete in listed if isinstance(listed, list) else []:
+            if not isinstance(athlete, dict):
+                continue
             pid = nba.get(str(athlete.get("id")))
             born = athlete.get("dateOfBirth")
             if pid and born:

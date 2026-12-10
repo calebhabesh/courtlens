@@ -8,8 +8,9 @@ the evaluation reads. ESPN Analytics' numbers are theirs, shown as a benchmark, 
 
 Source policy v3: free public JSON, 5 seconds between requests, resumable (an existing extract
 is never fetched again), stops on the first denial (401/403/429). Every request passes the ESPN
-gate (services/espn_gate.py), so a denial seen here pauses ESPN for every other caller too, and
-a pause another caller set stops this client before it sends anything.
+gate (services/espn_gate.py), so a denial seen here pauses that host for every other caller too,
+and a pause another caller set moves this client to the next host (services/espn_sources.py)
+before it sends anything; when every host is paused it stops.
 """
 
 from __future__ import annotations
@@ -30,18 +31,16 @@ from courtlens.domain.teams import resolve_team_tricode
 from courtlens.evaluation.impact_history_fits import bundle_paths
 from courtlens.evaluation.impact_rating_inputs import checked
 from courtlens.ingestion.espn_rosters import ESPN_TEAMS
-from courtlens.services import espn_gate
-from courtlens.services.live_provider import retry_seconds
+from courtlens.services import espn_gate, espn_sources
 
 VERSION = "courtlens-espn-win-probability-v1"
-HOST = espn_gate.API_HOST
-BASE = f"https://{HOST}/apis/site/v2/sports/basketball/nba"
 RAW = Path("data/raw/espn-wp")
 OUTPUT = Path("data/derived/win-probability-v1/espn")
 TEST_SEASONS = ("2024-25", "2025-26")
 PACING_SECONDS = 5.0
 ATTEMPTS = 3
-CAPS = {"scoreboard": 1024 * 1024, "summary": 4 * 1024 * 1024, "injuries": 2 * 1024 * 1024}
+# The core API's injury report takes 32 reads.
+DEADLINE_SECONDS = 180.0
 TRICODE = {espn: tricode for espn, (_, tricode) in ESPN_TEAMS.items()}
 
 
@@ -50,12 +49,14 @@ class Denied(RuntimeError):
 
 
 class Client:
+    """The scheduled jobs' ESPN reader: paced, retried on network errors, stopped by any refusal.
+
+    Each read asks the site API first and, while the ESPN gate holds it paused, the host that
+    carries the same document (services/espn_sources.py). `raw` is what that host sent.
+    """
+
     def __init__(self, gate: Engine | None = None) -> None:
-        self.http = httpx.Client(
-            timeout=httpx.Timeout(15, connect=5),
-            follow_redirects=False,
-            headers={"Accept-Encoding": "identity", "User-Agent": "courtlens-research"},
-        )
+        self.http = httpx.Client(timeout=httpx.Timeout(15, connect=5), follow_redirects=False)
         self.last = 0.0
         self._gate = gate
 
@@ -68,39 +69,28 @@ class Client:
         return self._gate
 
     def get(self, kind: str, params: dict[str, str]) -> tuple[bytes, dict[str, Any]]:
+        reader = espn_sources.Reader(self.http, deadline_seconds=DEADLINE_SECONDS)
         for attempt in range(ATTEMPTS):
             wait = self.last + PACING_SECONDS * (attempt + 1) - time.monotonic()
             if wait > 0:
                 time.sleep(wait)
             self.last = time.monotonic()
             try:
-                espn_gate.admit(self.gate, HOST)
+                read, _ = espn_sources.through_gate(
+                    espn_sources.hosts(kind, params),
+                    lambda host: reader.read(kind, params, host),
+                    self.gate,
+                )
             except espn_gate.Refused as refusal:
                 raise Denied(f"{kind} {params}: {refusal}") from refusal
-            try:
-                response = self.http.get(f"{BASE}/{kind}", params=params)
-            except httpx.HTTPError:
-                if attempt == ATTEMPTS - 1:
-                    raise
-                continue
-            espn_gate.record(
-                self.gate,
-                HOST,
-                response.status_code,
-                retry_after=retry_seconds(response.headers.get("retry-after", "0")),
-            )
-            if response.status_code in {401, 403, 429}:
-                raise Denied(f"{kind} {params}: http {response.status_code}")
-            try:
-                response.raise_for_status()
-                break
-            except httpx.HTTPError:
-                if attempt == ATTEMPTS - 1:
-                    raise
-        raw = response.content
-        if len(raw) > CAPS[kind]:
-            raise ValueError(f"{kind} payload too large ({len(raw)} bytes)")
-        return raw, json.loads(raw)
+            except espn_sources.SourceError as error:
+                if error.status in espn_gate.REFUSALS:
+                    raise Denied(f"{kind} {params}: http {error.status}") from error
+                if error.retryable and attempt < ATTEMPTS - 1:
+                    continue
+                raise
+            return read.raw, read.payload
+        raise AssertionError("unreachable")
 
 
 def keep_raw(raw: bytes, kind: str, key: str) -> dict[str, Any]:

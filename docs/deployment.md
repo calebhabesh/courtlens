@@ -160,18 +160,23 @@ part of the demo database that grows after deploy.
 Every request to ESPN, from the API, the jobs and the seal service, passes one gate
 (`services/espn_gate.py`, tables `espn_gate` and `espn_request_counts`):
 
-- A refusal (HTTP 401, 403 or 429) pauses that ESPN host for every container: 15 minutes, then 30,
-  then an hour while refusals continue (longer if ESPN sends Retry-After). When a pause ends, one
-  request goes as the probe; any answer that is not a refusal ends the pause. Live serves its last
-  reads meanwhile, and a seal run fails fast and retries on its schedule. ESPN's `robots.txt` 403
-  (sent to every client) is not counted as a refusal.
+- A refusal (HTTP 401, 403 or 429, or the CDN's empty 202 browser check) pauses that ESPN host for
+  every container: 15 minutes, then 30, then an hour while refusals continue (longer if ESPN sends
+  Retry-After). When a pause ends, one request goes as the probe; any answer that is not a refusal
+  ends the pause. ESPN's `robots.txt` 403 (sent to every client) is not counted as a refusal.
+- While the site API (`site.api.espn.com`) is paused, a read goes to the ESPN host that carries the
+  same document (`services/espn_sources.py`): scoreboards, game summaries and standings from
+  `cdn.espn.com`, the injury report and team rosters from `sports.core.api.espn.com`. Team
+  schedules and the college teams list have no other host. When every host for a read is paused,
+  Live serves its last reads and a seal run fails fast and retries on its schedule.
 - Reads a visitor sets off may fetch at most 30 resources an hour, and 240 a day, that CourtLens has
   never read. Refreshes of resources already read, and the scheduled jobs, are counted but not
   budgeted. robots.txt (`dashboard/app/robots.ts`) asks crawlers to keep out of `/live/`, `/api/`
   and the `season`, `day` and `date` variants of pages.
 - `GET /api/job-health` reports each host's `state` (`answering`, `paused`, `probe_due`),
   `refused_since` and its last 24 hours of requests by kind (`visitor`, `visitor_new`, `job`,
-  `refused`).
+  `refused`). During the Oracle block (below) expect `site.api.espn.com` paused and the other two
+  answering.
 
 **Why (2026-12-02).** On 2026-11-29 a crawler walked Live's dates back to 1956, and the API fetched
 each date from ESPN: about 2,100 reads that day, peaking at 411 an hour, against fewer than 20 on
@@ -186,10 +191,18 @@ never contacted ESPN (a reserved public IP on a secondary private IP of the VPS'
 connection. So the crawl may not have caused the block at all, and a new address does not lift it.
 The test address was removed from the VPS the same day.
 
-**If `refused_since` is more than a day old,** ESPN is refusing the server rather than throttling it.
-Nothing in CourtLens evades a refusal, and from Oracle Cloud no other address helps (above). The gate
-keeps checking about once an hour, so Live and Win Probability resume by themselves if ESPN lets
-Oracle's addresses back in. Check from the VPS:
+**ESPN's other hosts (2026-12-10).** With the site API refused for good from Oracle Cloud, the owner
+chose to read the same documents from the two ESPN hosts that still answer the VPS; source policy v3
+records them ([ESPN's other hosts](design/source-policy-v3.md#espns-other-hosts-while-espn-refuses-the-site-api)).
+Each rebuilt document was checked against the site API's answer that day, from the owner's PC: five
+scoreboard dates from 1999 to today (games and calendar), a final game's plays and win probability,
+the 2010 and 2027 standings, all 95 injury entries and all 30 rosters. The site API stays first and
+is probed about once an hour, so CourtLens returns to it by itself if ESPN lets Oracle back in. A
+refusal from one of the other hosts pauses it the same way; nothing goes around that.
+
+**If `refused_since` is more than a day old** for the CDN or the core API too, ESPN is refusing
+those as well. Nothing in CourtLens evades a refusal, and from Oracle Cloud no other address helps
+(above). Check from the VPS:
 `curl -s -o /dev/null -w "%{http_code}\n" "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"`.
 Once ESPN answers again, the next morning seal run (9:00 AM) grades any game sealed in the last 14
 days that is not on the scorecard; games that tipped during the refusal have no seal and stay

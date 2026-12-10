@@ -13,6 +13,7 @@ from courtlens.api.routers.live import get_provider
 from courtlens.database import get_db
 from courtlens.domain.live import parse_plays, parse_scoreboard, parse_summary, score_running
 from courtlens.live_models import LiveContent, LiveCurrent, LiveObservation
+from courtlens.services.espn_sources import CAPS, SITE
 from courtlens.services.live import read, refresh_seconds, with_injury_counts
 from courtlens.services.live_provider import ESPNLiveProvider, LiveProviderError
 from courtlens.workbench_models import WorkbenchIdentityCrosswalk
@@ -362,14 +363,14 @@ def test_source_reported_nonappearance_without_stat_values(stats):
     [
         (403, {}, b"", "http_403"),
         (429, {"Retry-After": "240"}, b"", "http_429"),
-        (200, {}, b"x" * (512 * 1024 + 1), "payload_too_large"),
+        (200, {}, b"x" * (CAPS[("scoreboard", SITE)] + 1), "payload_too_large"),
         (200, {}, b"invalid", "JSONDecodeError"),
         (200, {"Content-Encoding": "gzip"}, b"", "unsupported_content_encoding"),
     ],
 )
 def test_transport_limits(status, headers, body, reason):
-    class Stream(httpx.AsyncByteStream):
-        async def __aiter__(self):
+    class Stream(httpx.SyncByteStream):
+        def __iter__(self):
             yield body
 
     transport = httpx.MockTransport(

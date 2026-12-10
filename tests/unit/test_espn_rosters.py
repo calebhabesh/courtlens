@@ -190,29 +190,126 @@ def test_prune_drops_old_bundles_and_their_raw_but_never_the_newest(tmp_path) ->
     assert recent.exists() and (raw / "bb" / ("bb" * 32)).exists()
 
 
+CORE_LEAGUE_PATH = "/v2/sports/basketball/leagues/nba"
+
+
+def core_api(code_for: dict[str, int] | None = None):
+    """ESPN's core API for the roster run: each team lists an active and a waived athlete.
+
+    Team 5 also lists an athlete the league athlete list leaves out, read one by one.
+    """
+    athletes = [
+        {"id": f"{t}000", "fullName": f"Player {t}", "displayName": f"Player {t}", "active": True}
+        for t in ESPN_TEAMS
+    ] + [{"id": f"{t}900", "fullName": f"Waived {t}", "active": False} for t in ESPN_TEAMS]
+
+    def respond(path: str) -> httpx.Response:
+        if code_for and path in code_for:
+            return httpx.Response(code_for[path])
+        if path == CORE_LEAGUE_PATH:
+            return httpx.Response(200, json={"season": {"year": 2027}})
+        if path == "/v3/sports/basketball/nba/athletes":
+            return httpx.Response(200, json={"pageCount": 1, "items": athletes})
+        prefix = f"{CORE_LEAGUE_PATH}/seasons/2027/"
+        if path.startswith(prefix + "teams/"):
+            team = path.split("/")[-2]
+            ids = [f"{team}000", f"{team}900"] + (["5777"] if team == "5" else [])
+            refs = [
+                {"$ref": f"http://sports.core.api.espn.com{prefix}athletes/{i}?lang=en"}
+                for i in ids
+            ]
+            return httpx.Response(200, json={"pageCount": 1, "items": refs})
+        if path == prefix + "athletes/5777":
+            return httpx.Response(200, json={"id": "5777", "fullName": "Late Add", "active": True})
+        return httpx.Response(404)
+
+    return respond
+
+
 @pytest.mark.parametrize("code", [403, 429])
-def test_a_refused_roster_ends_the_run_and_seals_nothing(
+def test_a_refused_site_roster_moves_the_run_to_the_core_api(
     session, tmp_path, monkeypatch, code
 ) -> None:
     monkeypatch.setattr("courtlens.services.source_acquisition.time.sleep", lambda _: None)
     requests: list[str] = []
+    core = core_api()
 
     def respond(request: httpx.Request) -> httpx.Response:
-        requests.append(request.url.path)
+        requests.append(f"{request.url.host}{request.url.path}")
         if request.url.path == "/robots.txt":
-            return httpx.Response(404)
+            return httpx.Response(403 if request.url.host == "sports.core.api.espn.com" else 404)
+        if request.url.host == "sports.core.api.espn.com":
+            return core(request.url.path)
         espn_id = request.url.path.split("/")[-2]
         if espn_id == "3":
             return httpx.Response(code, text="refused")
         return httpx.Response(200, content=team_body(espn_id, ["Someone"]))
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        path, summary = espn_rosters.refresh(session, tmp_path / "raw", client, tmp_path / "out")
+    site = [r for r in requests if r.startswith("site.api.espn.com")]
+    assert len(site) == 4  # robots, ATL, BOS, then NOP's refusal: the site API is not asked again
+    body = json.loads(path.read_bytes())
+    assert body["source"]["host"] == "sports.core.api.espn.com"
+    entry = body["entry"]
+    assert len(entry["teams"]) == 30 and entry["season"] == "2026-27"
+    names = {p["name"] for p in entry["players"]}
+    # Waived players stay off; the athlete the league list left out was read and kept.
+    assert not any(n.startswith("Waived") for n in names)
+    assert {"Player 3", "Player 30", "Late Add", "Someone"} <= names
+    assert summary["players"] == 2 + 28 + 1
+    # The league season and athlete list, and the late add, are kept with the bundle and named.
+    assert len(entry["sources"]) == 3
+    raw = tmp_path / "raw"
+    assert all((raw / s["raw_sha256"][:2] / s["raw_sha256"]).exists() for s in entry["sources"])
+
+
+def test_a_refused_core_api_ends_the_run_and_seals_nothing(session, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr("courtlens.services.source_acquisition.time.sleep", lambda _: None)
+    requests: list[str] = []
+    core = core_api({CORE_LEAGUE_PATH: 403})
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        requests.append(f"{request.url.host}{request.url.path}")
+        if request.url.host == "sports.core.api.espn.com":
+            return (
+                httpx.Response(403) if request.url.path == "/robots.txt" else core(request.url.path)
+            )
+        return httpx.Response(403)
 
     with (
         httpx.Client(transport=httpx.MockTransport(respond)) as client,
         pytest.raises(ValueError, match="no bundle sealed"),
     ):
         espn_rosters.refresh(session, tmp_path / "raw", client, tmp_path / "out")
-    assert len(requests) == 4  # robots + ATL + BOS + NOP; nothing after the refusal
     assert not (tmp_path / "out").exists()
+    # The site API's robots.txt refusal is not a refusal; its roster's is, and so is the core's.
+    assert requests == [
+        "site.api.espn.com/robots.txt",
+        "site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/1/roster",
+        "sports.core.api.espn.com/robots.txt",
+        f"sports.core.api.espn.com{CORE_LEAGUE_PATH}",
+    ]
+
+
+def test_core_roster_urls_are_allowlisted() -> None:
+    validate = espn_rosters.validate_roster_url
+    base = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
+    for url in (
+        base,
+        espn_rosters.CORE_ATHLETES,
+        espn_rosters.core_team_url(2027, "30"),
+        f"{base}/seasons/2027/athletes/5061603",
+    ):
+        assert validate(espn_rosters.SOURCE, url, "current") == 5.0
+    for bad in (
+        espn_rosters.core_team_url(2027, "31"),
+        f"{base}/seasons/2027/teams/2/athletes",
+        f"{base}/seasons/2027/athletes/1/injuries",
+        base.replace("https", "http"),
+    ):
+        with pytest.raises(ValueError):
+            validate(espn_rosters.SOURCE, bad, "current")
 
 
 def test_newest_intact_bundle_is_served(tmp_path) -> None:

@@ -3,6 +3,11 @@
 One JSON document per team: the team (ESPN id and abbreviation), the season it describes and
 every listed athlete with ESPN's id and name. ESPN ids are not NBA ids; matching is the
 service's job (`courtlens.services.espn_rosters`), never the parser's.
+
+While ESPN refuses the site API (from 2026-12-02), the same roster is read from its core API: the
+team's season athlete list, keeping the athletes ESPN calls active (the list also keeps players
+waived this season). On 2026-12-10 that gave all 30 site API rosters exactly. The core API gives
+no position, which stays unknown.
 """
 
 from __future__ import annotations
@@ -73,7 +78,43 @@ def parse_roster(body: bytes, espn_team_id: str) -> dict[str, Any]:
     season = data.get("season") or {}
     if not isinstance(season.get("year"), int):
         raise ValueError("ESPN roster must declare its season")
-    athletes = data.get("athletes")
+    return {
+        "espn_team_id": espn_team_id,
+        "tricode": tricode,
+        "team_id": TRICODE_TO_TEAM[tricode].team_id,
+        "season": season_label(season["year"]),
+        "players": _players(data.get("athletes")),
+    }
+
+
+def parse_core_roster(
+    espn_team_id: str, year: int, athletes: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """A team's roster from the core API: its season athletes, of which only the active ones."""
+    if espn_team_id not in ESPN_TEAMS:
+        raise ValueError("not an ESPN NBA team id")
+    tricode = ESPN_TEAMS[espn_team_id][1]
+    active = [
+        {
+            "id": a.get("id"),
+            "fullName": a.get("fullName"),
+            "displayName": a.get("displayName"),
+            "jersey": a.get("jersey"),
+            "status": {"type": "active"},
+        }
+        for a in athletes
+        if a.get("active") is True
+    ]
+    return {
+        "espn_team_id": espn_team_id,
+        "tricode": tricode,
+        "team_id": TRICODE_TO_TEAM[tricode].team_id,
+        "season": season_label(year),
+        "players": _players(active),
+    }
+
+
+def _players(athletes: Any) -> list[dict[str, Any]]:
     if not isinstance(athletes, list) or not athletes:
         raise ValueError("ESPN roster lists no athletes")
     players: list[dict[str, Any]] = []
@@ -96,10 +137,4 @@ def parse_roster(body: bytes, espn_team_id: str) -> dict[str, Any]:
                 "status": status or None,
             }
         )
-    return {
-        "espn_team_id": espn_team_id,
-        "tricode": tricode,
-        "team_id": TRICODE_TO_TEAM[tricode].team_id,
-        "season": season_label(season["year"]),
-        "players": players,
-    }
+    return players

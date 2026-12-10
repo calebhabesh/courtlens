@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from courtlens.domain.source_policy import POLICY_VERSION, USER_AGENT
 from courtlens.models import utc_now
 from courtlens.services import espn_gate
-from courtlens.services.live_provider import retry_seconds
+from courtlens.services.espn_sources import retry_seconds
 from courtlens.workbench_models import WorkbenchAcquisition, WorkbenchArtifact
 
 MAX_BYTES = 16_000_000
