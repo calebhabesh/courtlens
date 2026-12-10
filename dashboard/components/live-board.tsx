@@ -17,11 +17,12 @@ function monthDay(day: string) {
   return {
     month: new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(date).toUpperCase(),
     day: date.getUTCDate(),
+    weekday: new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: "UTC" }).format(date).toUpperCase(),
     long: new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(date),
   };
 }
 
-/** the reference site's centred seven-day strip: month over day, the open day in a gold box. */
+/** the reference site's centred seven-day strip: month over day over weekday ("Today" on today), the open day in a gold box. */
 export function DateStrip({ slate, calendar, href }: { slate: string; calendar?: readonly string[] | null; href: (day: string) => string }) {
   const days = Array.from({ length: STRIP_RADIUS * 2 + 1 }, (_, i) => shiftSlate(slate, i - STRIP_RADIUS));
   const today = easternToday();
@@ -44,6 +45,7 @@ export function DateStrip({ slate, calendar, href }: { slate: string; calendar?:
           >
             <span className="live-strip-month">{label.month}</span>
             <span className="live-strip-number">{label.day}</span>
+            <span className="live-strip-weekday">{day === today ? "Today" : label.weekday}</span>
           </IntentLink>
         </li>;
       })}

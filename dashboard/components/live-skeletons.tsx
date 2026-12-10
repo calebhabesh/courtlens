@@ -34,7 +34,7 @@ export function LiveCardsSkeleton({ count = 8 }: { count?: number }) {
 function StripSkeleton() {
   return <>
     <div className="live-strip-row" aria-hidden="true">
-      <div className="live-strip"><ol className="live-strip-days">{Array.from({ length: 7 }, (_, index) => <li key={index}><Skeleton width={52} height={56} /></li>)}</ol></div>
+      <div className="live-strip"><ol className="live-strip-days">{Array.from({ length: 7 }, (_, index) => <li key={index}><Skeleton width={52} height={68} /></li>)}</ol></div>
       <span className="live-strip-picker"><SkelControl width={123} size="lg" /></span>
     </div>
     <div className="live-tip-row" aria-hidden="true"><SkelControl width={435} size="xs" /></div>

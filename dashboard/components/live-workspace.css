@@ -23,14 +23,17 @@
   }
   .live-strip-step { width: 28px; height: 28px; }
   /* Follow-up 2: larger squares with more room inside. */
-  .live-strip-day { width: 52px; height: 56px; gap: var(--space-0-5); padding: var(--space-1); border: 1px solid transparent; }
+  /* Owner, 2026-12-10: a weekday line under the number, "Today" on today. */
+  .live-strip-day { width: 52px; height: 68px; gap: var(--space-0-5); padding: var(--space-1); border: 1px solid transparent; }
   .live-strip-step:hover, .live-strip-day:hover { background: var(--color-surface-hover); color: var(--color-text); }
   .live-strip-month { font-size: var(--text-xs); line-height: 1; letter-spacing: 0.04em; }
   .live-strip-number { color: var(--color-text); font-size: var(--text-lg); line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .live-strip-weekday { color: var(--color-text-tertiary); font-size: var(--text-2xs); line-height: 1; letter-spacing: 0.04em; }
+  .live-strip-day[data-today] .live-strip-weekday { color: var(--color-accent); font-weight: 700; text-transform: uppercase; }
   .live-strip-day[data-today] .live-strip-number, .live-strip-day[data-today] .live-strip-month { color: var(--color-accent); }
   .live-strip-day[data-empty] { opacity: 0.45; }
   .live-strip-day[aria-current="date"] { border-color: var(--color-accent); background: var(--color-accent-soft); opacity: 1; }
-  .live-strip-day[aria-current="date"] .live-strip-month, .live-strip-day[aria-current="date"] .live-strip-number { color: var(--color-accent); }
+  .live-strip-day[aria-current="date"] .live-strip-month, .live-strip-day[aria-current="date"] .live-strip-number, .live-strip-day[aria-current="date"] .live-strip-weekday { color: var(--color-accent); }
 
   .live-tip-row { display: flex; justify-content: flex-end; }
   .live-tip {
