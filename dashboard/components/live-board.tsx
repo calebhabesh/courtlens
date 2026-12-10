@@ -22,7 +22,7 @@ function monthDay(day: string) {
   };
 }
 
-/** the reference site's centred seven-day strip: month over day over weekday ("Today" on today), the open day in a gold box. */
+/** the reference site's centred seven-day strip: month over day over weekday, a "Today" tag on today, the open day in a gold box. */
 export function DateStrip({ slate, calendar, href }: { slate: string; calendar?: readonly string[] | null; href: (day: string) => string }) {
   const days = Array.from({ length: STRIP_RADIUS * 2 + 1 }, (_, i) => shiftSlate(slate, i - STRIP_RADIUS));
   const today = easternToday();
@@ -45,7 +45,8 @@ export function DateStrip({ slate, calendar, href }: { slate: string; calendar?:
           >
             <span className="live-strip-month">{label.month}</span>
             <span className="live-strip-number">{label.day}</span>
-            <span className="live-strip-weekday">{day === today ? "Today" : label.weekday}</span>
+            <span className="live-strip-weekday">{label.weekday}</span>
+            {day === today && <span className="live-strip-today" aria-hidden="true">Today</span>}
           </IntentLink>
         </li>;
       })}
