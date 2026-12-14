@@ -80,6 +80,16 @@ def test_workbench_metrics(client: TestClient) -> None:
     assert data_v1["version"] == "v1"
 
 
+def test_player_ids_list_every_player_with_a_page(client: TestClient) -> None:
+    """The dashboard's sitemap reads the published release's players here."""
+    response = client.get("/api/workbench/player-ids")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["release_id"] == client.get("/api/workbench/catalog").json()["release_id"]
+    assert "203999" in body["player_ids"]
+    assert len(body["player_ids"]) == len(set(body["player_ids"]))
+
+
 def test_workbench_lookup_endpoint(client: TestClient) -> None:
     """Incremental lookup endpoint discovers players, teams, and navigation pages."""
     # 1. Empty query returns the season's leaders (row 3, 64), then navigation suggestions

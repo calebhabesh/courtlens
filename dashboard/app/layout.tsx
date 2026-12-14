@@ -9,6 +9,7 @@ import { LazySignInDialog } from "@/components/account/lazy-sign-in-dialog";
 import { AssistantPageProvider } from "@/lib/assistant-page-context";
 import { ToastProvider } from "@/components/ui/toast";
 import { ScrollMemory } from "@/components/scroll-memory";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const switzer = localFont({
@@ -32,7 +33,10 @@ const jetBrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://courtlens.calebhabesh.com"),
+  metadataBase: new URL(SITE_URL),
+  // Every page names its own path, without its query, as the address to index: filters, releases
+  // and tabs are views of one page. Player and team pages set theirs in lib/seo.ts.
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     siteName: "CourtLens",

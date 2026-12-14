@@ -521,6 +521,15 @@ def get_or_build_entity_index(
         return index
 
 
+def player_page_ids(index: Iterable[IndexedEntity]) -> list[str]:
+    """Canonical ids of the players who played in the indexed dataset, each once.
+
+    A player without a played season has no page to open, and a duplicate identity shares its
+    canonical player's page, so neither adds an id.
+    """
+    return sorted({e.canonical_id for e in index if e.kind == "player" and e.seasons})
+
+
 def indexed_team_associations(
     appearances: dict[str, PlayerAppearances],
     season: str | None,

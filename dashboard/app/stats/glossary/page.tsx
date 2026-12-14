@@ -5,7 +5,7 @@ import { getMetricCatalog } from "@/lib/workbench-api";
 import type { MetricDefinition } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Stats Glossary · CourtLens",
+  title: "Stats Glossary",
   description: "Definitions for the NBA statistics used across CourtLens, with the exact calculation on request."
 };
 export const dynamic = "force-dynamic";

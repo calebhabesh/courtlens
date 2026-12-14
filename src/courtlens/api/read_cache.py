@@ -133,6 +133,7 @@ ROUTE_CLASSES: dict[str, CacheClass] = {
         GET /api/workbench/players/{player_id}/career
         GET /api/workbench/compare/career
         GET /api/workbench/compare/group
+        GET /api/workbench/player-ids
         GET /api/workbench/player-seasons
         GET /api/workbench/value-archetypes
         POST /api/workbench/query

@@ -23,6 +23,7 @@ from courtlens.services.entity_lookup import (
     clear_lookup_caches,
     get_or_build_entity_index,
     lookup_entities,
+    player_page_ids,
     season_leaders,
 )
 from courtlens.workbench_models import (
@@ -669,6 +670,26 @@ def test_player_link_opens_a_played_season_and_unplayed_players_are_hidden(
     assert lookup_entities(test_db_session, query="Rookie Phenom", dataset_id="d").items == []
     luka = lookup_entities(test_db_session, query="Luka", dataset_id="d", kinds=["player"])
     assert luka.items == []
+
+
+def test_player_page_ids_list_each_played_player_once(test_db_session: Session):
+    """The sitemap's players: no one without a played season, no duplicate identity, no teams."""
+    test_db_session.add(
+        WorkbenchIdentity(
+            namespace="nba",
+            kind="player",
+            external_id="203999-copy",
+            canonical_id="203999",
+            display_name="Nikola Jokic",
+            metadata_json={},
+        )
+    )
+    test_db_session.add_all([_game(player, 1, 30) for player in ("203999", "203999-copy")])
+    test_db_session.add(_game("1629029", 1, 28))
+    test_db_session.commit()
+
+    index = get_or_build_entity_index(test_db_session, dataset_id="d")
+    assert player_page_ids(index) == ["1629029", "203999"]
 
 
 def test_first_name_forms_find_the_player(test_db_session: Session):

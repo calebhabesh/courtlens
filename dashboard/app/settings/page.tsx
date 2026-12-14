@@ -13,7 +13,7 @@ import { getAssistantStatus, getWorkbenchStatus } from "@/lib/workbench-api";
 import type { AssistantStatusResponse, WorkbenchStatus } from "@/lib/types";
 import { ButtonLink } from "@/components/ui/kit";
 
-export const metadata: Metadata = { title: "Settings · CourtLens" };
+export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 // Configuration a person can change comes first; read-only service state follows (FO13).

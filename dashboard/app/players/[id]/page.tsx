@@ -31,9 +31,13 @@ import PlayerNotFound from "./not-found";
 import { playerHref } from "@/lib/entity-links";
 import { askedNote, resolvePlayerScope, rewrittenUrl } from "@/lib/link-scope";
 import { ScopeFallbackNote } from "@/components/scope-fallback-note";
+import { playerMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Player Profile" };
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  return playerMetadata((await params).id);
+}
 
 export default async function PlayerPage({
   params,

@@ -119,6 +119,11 @@ export const getMetricCatalog = cache(async (): Promise<MetricCatalog> => {
   return wbFetch<MetricCatalog>("/api/workbench/metrics?version=courtlens-stats-v4");
 });
 
+/** Every player with a page. The first read after a publication can wait for the search index. */
+export function getPlayerIds(): Promise<{ release_id: string | null; player_ids: string[] }> {
+  return wbFetch("/api/workbench/player-ids", { signal: AbortSignal.timeout(30000) });
+}
+
 /** Wikimedia Commons photos in use, with the credit their licences require. */
 export interface PortraitCredits {
   /** Team-season photos, then career photos (season and team null). */

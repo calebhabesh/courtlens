@@ -6,7 +6,7 @@ import { foldedTeams, franchiseOf, seasonTeamId } from "@/lib/team-era";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Team Comparison · CourtLens",
+  title: "Team Comparison",
   description: "Side-by-side team rotations, verified starting lineups, team stats, and season series game history.",
 };
 

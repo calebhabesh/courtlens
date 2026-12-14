@@ -3,7 +3,7 @@ import { DataStatusView } from "@/components/data-status-view";
 import { getWorkbenchJobs, getWorkbenchStatus } from "@/lib/workbench-api";
 import type { WorkbenchJobItem, WorkbenchStatus } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Data Status · CourtLens" };
+export const metadata: Metadata = { title: "Data Status" };
 export const dynamic = "force-dynamic";
 
 export default async function DataStatusPage() {

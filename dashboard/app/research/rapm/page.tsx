@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { LeaderBars } from "@/components/research/leader-bars";
 import { PlayerIdentity } from "@/components/ui/identity";
 import { Suspense } from "react";
@@ -13,6 +14,8 @@ import { formatDate } from "@/lib/format-date";
 import { seasonEra } from "@/lib/portrait-source";
 import { ButtonLink } from "@/components/ui/kit";
 import { playerHref } from "@/lib/entity-links";
+
+export const metadata: Metadata = { title: "RAPM Ratings" };
 
 export const dynamic = "force-dynamic";
 

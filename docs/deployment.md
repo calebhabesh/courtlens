@@ -172,7 +172,9 @@ Every request to ESPN, from the API, the jobs and the seal service, passes one g
 - Reads a visitor sets off may fetch at most 30 resources an hour, and 240 a day, that CourtLens has
   never read. Refreshes of resources already read, and the scheduled jobs, are counted but not
   budgeted. robots.txt (`dashboard/app/robots.ts`) asks crawlers to keep out of `/live/`, `/api/`
-  and the `season`, `day` and `date` variants of pages.
+  and the `season`, `day` and `date` variants of pages. Most links carry a season, so crawlers find
+  player and team pages through `/sitemap.xml` (`dashboard/app/sitemap.ts`), which lists each once
+  without a query and reads the players from `GET /api/workbench/player-ids`.
 - `GET /api/job-health` reports each host's `state` (`answering`, `paused`, `probe_due`),
   `refused_since` and its last 24 hours of requests by kind (`visitor`, `visitor_new`, `job`,
   `refused`). During the Oracle block (below) expect `site.api.espn.com` paused and the other two

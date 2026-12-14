@@ -7,6 +7,7 @@ import TeamNotFound from "./not-found";
 import { teamHref } from "@/lib/entity-links";
 import { askedNote, resolveTeamScope, rewrittenUrl, teamSeasons } from "@/lib/link-scope";
 import { ScopeFallbackNote } from "@/components/scope-fallback-note";
+import { teamMetadata } from "@/lib/seo";
 import { RelatedRow } from "@/components/related-row";
 import { availableRelated, teamRelated } from "@/lib/related-links";
 import { WorkbenchApiError, getDraftClasses, getMetricCatalog, getTeamDetail, getTeamPeers, getTeamSchedule, getTeamsSixFactors, getWorkbenchCatalog } from "@/lib/workbench-api";
@@ -22,8 +23,15 @@ import { TeamDivisionStandings } from "@/components/team-division-standings";
 import { TeamScheduleSection } from "@/components/team-schedule";
 import { TeamDepthSection, TeamGameLogSection, TeamPeersSection, TeamProfileHeader, TeamRankStrip, TeamSixFactorsSection, TeamStandingSection, TeamTrendSection, TeamVenueSection } from "@/components/team-profile";
 
-export const metadata: Metadata = { title: "Team Profile · CourtLens" };
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const [{ id }, { season }] = await Promise.all([params, searchParams]);
+  return teamMetadata(id, Array.isArray(season) ? season[0] : season);
+}
 
 /**
  * Team profile (alignment row 4): the season's logo and era name with its league ranks, over the

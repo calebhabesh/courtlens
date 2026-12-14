@@ -3,7 +3,7 @@ import { AccountLinkPage } from "@/components/account/account-link-page";
 import { PageShell } from "@/components/ui/page-shell";
 import { PageHeader } from "@/components/ui/panel";
 
-export const metadata: Metadata = { title: "Reset password · CourtLens", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Reset password", robots: { index: false, follow: false } };
 
 /** Accounts plan: the reset link from the "forgot password" email. */
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

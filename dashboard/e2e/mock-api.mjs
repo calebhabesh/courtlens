@@ -845,6 +845,7 @@ createServer(async (request, response) => {
   if (url.pathname === "/api/workbench/impact" && !url.searchParams.get("sortMetric")) return json(response, 200, sixFactor(url));
   const pc11 = pc11Response(url);
   if (pc11) return json(response, 200, pc11);
+  if (url.pathname === "/api/workbench/player-ids") return json(response, 200, { release_id: "fixture", player_ids: ["23", "202695"] });
   if (url.pathname === "/api/workbench/lookup") {
     const q = (url.searchParams.get("q") || "").toLowerCase();
     const kinds = (url.searchParams.get("kinds") || "player,team,page").split(",");

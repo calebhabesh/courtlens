@@ -1558,6 +1558,13 @@ class LookupResponse(BaseModel):
     latency_ms: float | None = None
 
 
+class PlayerIdsResponse(BaseModel):
+    """Every player with a page, as the dashboard's sitemap lists them."""
+
+    release_id: str | None = None
+    player_ids: list[str]
+
+
 # ---------------------------------------------------------------------------
 # Personal Workspace State Persistence Request Schemas (Block B08)
 # ---------------------------------------------------------------------------

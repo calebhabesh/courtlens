@@ -5,7 +5,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { PageHeader } from "@/components/ui/panel";
 import { getDataStatus, mondayFor } from "@/lib/api";
 
-export const metadata: Metadata = { title: "Planner · CourtLens" };
+export const metadata: Metadata = { title: "Planner" };
 export const dynamic = "force-dynamic";
 
 export default async function PlannerPage() {

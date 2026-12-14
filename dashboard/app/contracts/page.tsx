@@ -5,7 +5,7 @@ import { ContractsView } from "@/components/contracts-view";
 import { StatsWorkspace } from "@/components/stats-workspace";
 import { PageShell } from "@/components/ui/page-shell";
 
-export const metadata: Metadata = { title: "Contracts · CourtLens" };
+export const metadata: Metadata = { title: "Contracts" };
 export const dynamic = "force-dynamic";
 
 /** Contracts (alignment row 14): the team's book, with its roster in the Stats table under Overview. */

@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { AskCourtLens } from "@/components/ask-courtlens";
 import { PageShell } from "@/components/ui/page-shell";
 import { PageHeader } from "@/components/ui/panel";
 import { GatedNote } from "@/components/ui/gated-note";
 import { askAvailable } from "@/lib/hosted";
 import { ButtonLink } from "@/components/ui/kit";
+
+export const metadata: Metadata = { title: "Ask" };
 
 interface AskPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

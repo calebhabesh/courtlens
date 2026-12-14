@@ -4,7 +4,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { WowyView } from "@/components/wowy-view";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "WOWY · CourtLens" };
+export const metadata: Metadata = { title: "WOWY" };
 
 /** WOWY (alignment row 5): a team's stints split into every on/off mix of up to five combo players. */
 export default function WowyPage() {

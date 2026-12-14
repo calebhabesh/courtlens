@@ -63,6 +63,7 @@ from courtlens.api.workbench_schemas import (
     PlayerDashboardFeedsResponse,
     PlayerGameLogItem,
     PlayerGameLogResponse,
+    PlayerIdsResponse,
     PlayerMeasurementsDetailResponse,
     PlayerProfileResponse,
     PlayerProfileStint,
@@ -144,7 +145,9 @@ from courtlens.services.assistant.status import get_assistant_status
 from courtlens.services.bbref_portraits import BBREF_PORTRAIT_SOURCE, prefers_bbref
 from courtlens.services.darko import darko_catalog_scope, darko_disclosure
 from courtlens.services.entity_lookup import (
+    get_or_build_entity_index,
     lookup_entities,
+    player_page_ids,
     resolve_lookup_binding,
     scoped_team_associations,
 )
@@ -1193,6 +1196,14 @@ def get_lookup(
         kinds=allowed_kinds,
         limit=limit,
     )
+
+
+@router.get("/player-ids", response_model=PlayerIdsResponse)
+def get_player_ids(session: Session = Depends(get_db)) -> PlayerIdsResponse:
+    """Every player with a page in the published release, for the dashboard's sitemap."""
+    release_id, dataset_id = resolve_lookup_binding(session, None)
+    index = get_or_build_entity_index(session, dataset_id=dataset_id)
+    return PlayerIdsResponse(release_id=release_id, player_ids=player_page_ids(index))
 
 
 @router.get("/players", response_model=PlayerResearchResponse)

@@ -4,7 +4,7 @@ import { PageShell } from "@/components/ui/page-shell";
 import { TeamsSixFactorView } from "@/components/teams-six-factor-view";
 
 export const metadata: Metadata = {
-  title: "NBA Team Stats · CourtLens",
+  title: "NBA Team Stats",
   description: "Six factor team analysis: every team's offensive and defensive rating split into shooting, turnover and rebound points per 100 possessions.",
 };
 export const dynamic = "force-dynamic";

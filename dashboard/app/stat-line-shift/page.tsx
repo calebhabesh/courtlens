@@ -5,7 +5,7 @@ import { TeamStatShiftView } from "@/components/team-stat-shift-view";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Stat Line Shift · CourtLens"
+  title: "Stat Line Shift"
 };
 
 /** Stat Line Shift (alignment row 13): each teammate's per-75 line with and without the picked players. */

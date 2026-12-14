@@ -26,7 +26,7 @@ import { TeamLink } from "@/components/entity-link";
 import { seasonOf } from "@/lib/live";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Player Comparison · CourtLens" };
+export const metadata: Metadata = { title: "Player Comparison" };
 
 export default async function ComparePage({ searchParams }: {
   searchParams: Promise<{
