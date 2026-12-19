@@ -5,7 +5,7 @@
 
 CourtLens is a self-hosted NBA analytics site. It covers every season since 1946-47. It computes
 its own player impact ratings from public play-by-play and tests its models on seasons they never
-saw. Its win probability model calls every game before tip-off and is graded after the final. The
+saw. Its win probability model calls games before tip-off and is graded after the final. The
 data sits in a versioned PostgreSQL and dbt warehouse behind a FastAPI service and a Next.js
 dashboard, whose design draws heavily on [Databallr](https://databallr.com) ([credits](#credits)).
 A tool-calling assistant answers questions from the warehouse.
@@ -67,7 +67,7 @@ export as share images, and signed-in accounts keep favorite players.
   <tr>
     <td width="50%" valign="top">
       <img src="docs/assets/readme/win-probability.webp" alt="Win Probability for Nov 11, 2026: each game's sealed pre-game call, the final score and whether the call was right">
-      <br><b>Win Probability</b>: every game's call is sealed before tip-off, then graded against the final score.
+      <br><b>Win Probability</b>: each call is sealed before tip-off, then graded against the final score.
     </td>
     <td width="50%" valign="top">
       <img src="docs/assets/readme/wowy.webp" alt="WOWY for the 2025-26 Thunder: net rating with Shai Gilgeous-Alexander and Chet Holmgren on and off the floor">
