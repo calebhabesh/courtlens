@@ -148,7 +148,8 @@ refusal of their own: each host has its own pause, the same identifying user age
 pacing, and a refused host is not asked again until its pause ends. Each rebuilt document matched
 the site API's answer on 2026-12-10; what they lack (a player's position on the injury report, the
 standings' clinched marker, a final game's injury list) stays unknown. Team schedules and the
-college teams list have no other host and wait for the site API.
+college teams list have no other host and wait for the site API; until then the college job joins
+the teams list it last retained (below).
 
 ## College schools
 
@@ -160,9 +161,11 @@ same slug, then its name, then a short alias table; anything else stays unknown.
 dark-background Division I logos, joined to the index on the full school name both sources use
 ("North Carolina Tar Heels"): Sports-Reference serves its own logos only from `cdn.ssref.net`,
 whose robots.txt disallows every robot, while ESPN's CDN allows them. Each logo is fetched once
-and kept as a 96 px PNG; older and smaller schools keep a location without a logo. A run that
-cannot read either index writes nothing, so the last `colleges.json` keeps serving. The two index
-responses are retained (an unchanged page is stored once).
+and kept as a 96 px PNG; older and smaller schools keep a location without a logo. While ESPN
+refuses the teams list, a run joins the copy it last retained and says so (`espn_teams`,
+`espn_teams_read_at`), so new players still get their college. A run that cannot read the schools
+index, or has no teams list at all, writes nothing, so the last `colleges.json` keeps serving. The
+two index responses are retained (an unchanged page is stored once).
 
 ## Wikipedia NBA season transactions
 
@@ -192,7 +195,11 @@ statistics current. GitHub's commits API names hoopR's newest commit on `main`; 
 from `raw.githubusercontent.com`, pinned to that commit, at 1 s (the host serves no robots.txt).
 A game is fetched once and again while it is within 3 days of today, since the NBA corrects box
 scores; a new or corrected document is retained (content-addressed, about 25 KB) and an
-unchanged recheck keeps only its receipt, pruned after 30 days. Retained games are flattened into
+unchanged recheck keeps only its receipt, pruned after 30 days. hoopR can serve a document before
+the NBA has published its data (right game, nothing in it): an absent or empty document is listed
+as `not_yet_published` and asked for again every run until it is filled, and one that cannot be
+read is skipped and listed as `rejected`. Neither holds back other games; after a rejection the run
+publishes everything else, then exits non-zero. Retained games are flattened into
 SportsDataverse's release-asset columns (`ingestion/hoopr_boxscores.py`; identical to the
 2025-26 assets on 30 sampled games, 856 rows) and written as the season's
 `player_boxscores_<year>.csv` / `team_boxscores_<year>.csv`, which the existing importer reads.
@@ -238,7 +245,9 @@ good data, and the run exits non-zero so the journal records it.
    checked" in Contracts' Data Details. Otherwise the pages are retained (content-addressed, so
    unchanged teams cost nothing) and admitted through `admit_refresh`, pinned to that index; the
    staged copy is deleted once the book is in the database. One failed page ends the run.
-3. **DARKO** (`refresh-darko-daily`): fetches the dated board for today. DARKO repeats its last
+3. **DARKO** (`refresh-darko-daily`): fetches the dated board for today. DARKO publishes at no
+   fixed hour and redirects a date it has no board for yet to its home page, so the run then takes
+   the newest board up to three days earlier; it never replaces a newer one. DARKO repeats its last
    ratings until it publishes new ones, so a board whose season, data date and players match the
    newest bundle's `current` entry only rewrites the heartbeat; a changed board is retained and
    sealed as `current`, carrying every other entry verbatim. `config.darko_manifest` now names

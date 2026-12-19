@@ -66,6 +66,11 @@ PLAYER_FIELDS = (
 )
 
 
+class NotPublished(ValueError):
+    """hoopR serves the right game's document with nothing in it yet: a placeholder written before
+    the NBA published the data (the 2026 Cup final's play-by-play dates from October)."""
+
+
 def snake(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
 
@@ -126,6 +131,8 @@ def flatten_game(body: bytes, game_id: str, end_year: int) -> tuple[list[dict[st
     box = json.loads(body).get("boxScoreTraditional") or {}
     if box.get("gameId") != game_id:
         raise ValueError(f"box score names game {box.get('gameId')!r}, not {game_id}")
+    if not any((box.get(f"{side}Team") or {}).get("players") for side in ("home", "away")):
+        raise NotPublished(f"{game_id}: box score is empty")
     players: list[dict[str, str]] = []
     teams: list[dict[str, str]] = []
     tail = {"game_id": game_id, "season": str(end_year), "season_type_id": str(kind)}
@@ -178,8 +185,10 @@ def archive_value(value: Any) -> str:
 def playbyplay_rows(body: bytes, game_id: str) -> list[dict[str, str]]:
     """`nbastatsv3` archive rows (each action plus an unpadded `gameId`) for one game."""
     game = json.loads(body).get("game") or {}
-    if game.get("gameId") != game_id or not game.get("actions"):
+    if game.get("gameId") != game_id:
         raise ValueError(f"{game_id}: play-by-play missing or for another game")
+    if not game.get("actions"):
+        raise NotPublished(f"{game_id}: play-by-play is empty")
     gid = str(int(game_id))
     return [
         {**{k: archive_value(v) for k, v in action.items()}, "gameId": gid}

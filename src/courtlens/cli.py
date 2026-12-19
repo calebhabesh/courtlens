@@ -1635,7 +1635,8 @@ def refresh_college_schools_command(
 
     Reads colleges from retained Basketball-Reference pages, fetches Sports-Reference's schools
     index and ESPN's college teams once each, downloads logos it does not have yet, and writes
-    colleges.json to `college_schools_dir`. A run that cannot read an index writes nothing.
+    colleges.json to `college_schools_dir`. While ESPN refuses its list, the last retained copy
+    is joined instead; a run that has no copy of either index writes nothing.
     """
     import httpx
 
@@ -2065,6 +2066,9 @@ def refresh_season_stats_command(
         if result["changed"] or force:
             typer.echo(json.dumps(publish_season(session, settings.raw_store_path)))
         typer.echo(json.dumps({"retired": retire_releases(session, keep_releases)}))
+    if result["rejected"]:
+        # Every readable game is published by now; the failure makes the bad ones visible.
+        raise ValueError(f"published without unreadable documents: {result['rejected']}")
 
 
 @app.command("refresh-season-impact")

@@ -23,7 +23,12 @@ from sqlalchemy.orm import Session
 from courtlens.config import get_settings
 from courtlens.domain.query_spec import QuerySpec
 from courtlens.evaluation.impact_rating_inputs import write_artifact
-from courtlens.ingestion.darko import URL_PATTERN, parse_leaderboard, snapshot_url
+from courtlens.ingestion.darko import (
+    URL_PATTERN,
+    BoardNotPublished,
+    parse_leaderboard,
+    snapshot_url,
+)
 from courtlens.services.source_acquisition import (
     KEEP_DAYS,
     ScheduledFetcher,
@@ -40,6 +45,8 @@ SOURCE = "darko"
 RESOURCE = "darko"
 ATTRIBUTION = "DARKO Daily Plus-Minus by Kostya Medvedovsky (darko.app)"
 INTERVAL_SECONDS = 5.0
+# How many days before today the daily run looks for DARKO's newest board.
+LOOKBACK_DAYS = 3
 PHASES = ("regular_season", "playoffs")
 # The latest published ratings and expected minutes, refreshed daily. Roster Shapes' projection
 # reads it; Stats reads it only for a regular season with no sealed snapshot yet (the season in
@@ -247,8 +254,10 @@ def refresh_daily(
     as_of: date,
     keep_days: int = KEEP_DAYS,
 ) -> tuple[Path, dict[str, Any]]:
-    """Scheduled run: seal DARKO's board at `as_of` as `current` only when its ratings changed.
+    """Scheduled run: seal DARKO's newest board as `current` only when its ratings changed.
 
+    The board for `as_of` may not be up yet when the job runs (DARKO publishes at no fixed hour),
+    so the run takes the newest one up to LOOKBACK_DAYS earlier, and never replaces a newer one.
     DARKO's dated board repeats its last ratings until it publishes new ones (all offseason),
     so an unchanged run keeps only a receipt, pruned after the window, and rewrites the
     heartbeat. A changed run retains the response and seals a bundle carrying every other entry
@@ -258,15 +267,23 @@ def refresh_daily(
     if base is None:
         raise ValueError("no sealed DARKO bundle to carry forward; run refresh-darko first")
     fetcher = DarkoFetcher(session, root, client, retain_bodies=False)
-    url = snapshot_url(as_of)
-    receipt = fetcher.fetch(SOURCE, url, season_of(as_of))
-    session.commit()
-    raw = fetcher.bodies.get(receipt.id)
-    if receipt.status != "success" or raw is None or receipt.finished_at is None:
-        raise ValueError(f"DARKO {as_of}: {receipt.error_summary}; no bundle sealed")
-    board = parse_leaderboard(raw)
-    previous = season_of(as_of.replace(year=as_of.year - 1))
-    if board["as_of"] != as_of.isoformat() or board["season"] not in {season_of(as_of), previous}:
+    for back in range(LOOKBACK_DAYS + 1):
+        day = as_of - timedelta(days=back)
+        url = snapshot_url(day)
+        receipt = fetcher.fetch(SOURCE, url, season_of(day))
+        session.commit()
+        raw = fetcher.bodies.get(receipt.id)
+        if receipt.status != "success" or raw is None or receipt.finished_at is None:
+            raise ValueError(f"DARKO {day}: {receipt.error_summary}; no bundle sealed")
+        try:
+            board = parse_leaderboard(raw)
+        except BoardNotPublished:
+            continue
+        break
+    else:
+        raise ValueError(f"DARKO has no board from {day} to {as_of}; no bundle sealed")
+    previous = season_of(day - timedelta(days=365))
+    if board["as_of"] != day.isoformat() or board["season"] not in {season_of(day), previous}:
         raise ValueError("DARKO returned a different snapshot date or an unexpected season")
     checked = receipt.finished_at.replace(tzinfo=receipt.finished_at.tzinfo or UTC)
     pruned_receipts = prune_receipts(session, SOURCE, keep_days, checked)
@@ -284,8 +301,11 @@ def refresh_daily(
         ),
         None,
     )
-    beat = {"checked_at": checked.isoformat(), "as_of": board["as_of"]}
-    if held is not None and _ratings_digest(held) == _ratings_digest(board):
+    newest = max(board["as_of"], held["as_of"]) if held is not None else board["as_of"]
+    beat = {"checked_at": checked.isoformat(), "as_of": newest}
+    if held is not None and (
+        held["as_of"] > board["as_of"] or _ratings_digest(held) == _ratings_digest(board)
+    ):
         write_heartbeat(output, beat | {"manifest_sha256": base.stem})
         return base, {**summary, "changed": False, "pruned": {"receipts": pruned_receipts}}
     keep_body(fetcher, receipt, "application/json")

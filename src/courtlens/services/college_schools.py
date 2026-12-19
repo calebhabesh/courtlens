@@ -5,12 +5,14 @@ Each player's college comes from his retained Basketball-Reference page (no fetc
 fetches Sports-Reference's schools index and ESPN's college teams list (one request each), joins
 them (ingestion/college_schools.py) and downloads the dark-background logo of each school it
 newly needs, kept as a 96 px PNG. It writes `colleges.json` in the output directory atomically;
-the API reads it and serves the logos from there. A run that cannot read either index writes
-nothing, so the last good file keeps serving.
+the API reads it and serves the logos from there. When ESPN refuses the teams list (it has refused
+Oracle Cloud since 2026-12-02), the run joins the copy it last retained. A run without a schools
+index, or with no teams list at all, writes nothing, so the last good file keeps serving.
 """
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -107,6 +109,29 @@ def player_colleges(session: Session, pages_root: Path) -> dict[str, tuple[str, 
     return colleges
 
 
+def _retained_index(
+    session: Session, root: Path, source: str
+) -> tuple[WorkbenchAcquisition, bytes] | None:
+    """The newest retained copy of an index, hash-checked, with the receipt that fetched it."""
+    row = session.execute(
+        select(WorkbenchAcquisition, WorkbenchArtifact)
+        .join(WorkbenchArtifact, WorkbenchArtifact.id == WorkbenchAcquisition.artifact_id)
+        .where(WorkbenchAcquisition.source_name == source, WorkbenchAcquisition.status == "success")
+        .order_by(WorkbenchAcquisition.finished_at.desc())
+        .limit(1)
+    ).first()
+    if row is None:
+        return None
+    receipt, artifact = row
+    path = root / artifact.storage_path
+    if not path.is_file():
+        return None
+    body = path.read_bytes()
+    if hashlib.sha256(body).hexdigest() != artifact.sha256:
+        raise ValueError(f"retained {source} index changed on disk")
+    return receipt, body
+
+
 def _logo_png(raw: bytes) -> bytes:
     image = Image.open(io.BytesIO(raw)).convert("RGBA")
     image.thumbnail((LOGO_PIXELS, LOGO_PIXELS), Image.Resampling.LANCZOS)
@@ -146,6 +171,9 @@ def refresh(
 
     sr = index("sports_reference_cbb", SR_SCHOOLS_URL, "text/html")
     espn = index("espn_college_teams", ESPN_TEAMS_URL, "application/json") if sr else None
+    carried = sr is not None and espn is None
+    if carried:
+        espn = _retained_index(session, fetcher.root, "espn_college_teams")
     if sr is None or espn is None:
         return {"written": False, "reason": "an index could not be read", "players": len(colleges)}
     schools = parse_sr_schools(sr[1])
@@ -220,6 +248,8 @@ def refresh(
         "logos_fetched": fetched,
         "logos_failed": failed,
         "unmatched_colleges": len(unmatched),
+        "espn_teams": "retained copy" if carried else "fetched",
+        "espn_teams_read_at": espn[0].finished_at,
     }
 
 

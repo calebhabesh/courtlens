@@ -22,6 +22,10 @@ OPTIONAL_FIELDS = ("x_minutes", "sal_market_fixed")
 _SPECIAL = {-1: None, -2: None, -3: float("nan"), -4: float("inf"), -5: float("-inf"), -6: -0.0}
 
 
+class BoardNotPublished(ValueError):
+    """DARKO redirects a date it has no board for yet to its home page."""
+
+
 def snapshot_url(as_of: date) -> str:
     """Season-only URLs select opening projections; import explicit dates instead."""
     return f"https://{HOST}/__data.json?asof={as_of.isoformat()}"
@@ -58,6 +62,8 @@ def unflatten(values: list[Any]) -> Any:
 def parse_leaderboard(body: bytes) -> dict[str, Any]:
     """Require the source's actual snapshot date; retain full published precision."""
     document = json.loads(body)
+    if document.get("type") == "redirect":
+        raise BoardNotPublished("DARKO has no board for the requested date yet")
     nodes = [node for node in document.get("nodes", []) if node and node.get("type") == "data"]
     if not nodes:
         raise ValueError("DARKO response has no data node")

@@ -183,10 +183,22 @@ def test_refresh_writes_colleges_and_serves_their_logos(
             pages_root=pages_root,
             out_dir=out_dir,
         )
-    assert again["logos_fetched"] == 0 and requested == [
-        "/cbb/schools/",
-        "/apis/site/v2/sports/basketball/mens-college-basketball/teams",
-    ]
+        assert again["logos_fetched"] == 0 and requested == [
+            "/cbb/schools/",
+            "/apis/site/v2/sports/basketball/mens-college-basketball/teams",
+        ]
+        assert again["espn_teams"] == "fetched"
+        # ESPN refuses the list: the retained copy is joined and the file is still written.
+        del responses["/apis/site/v2/sports/basketball/mens-college-basketball/teams"]
+        (out_dir / "colleges.json").unlink()
+        carried = college_schools.refresh(
+            session,
+            college_schools.CollegeFetcher(session, tmp_path / "raw", client),
+            pages_root=pages_root,
+            out_dir=out_dir,
+        )
+    assert carried["written"] and carried["espn_teams"] == "retained copy"
+    assert carried["espn_teams_read_at"] is not None and carried["with_logo"] == 1
     with Image.open(out_dir / "logos" / "222.png") as logo:
         assert logo.size == (96, 96)
 

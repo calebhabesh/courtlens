@@ -6,7 +6,9 @@
    final game's `boxscoretraditionalv3` document are read pinned to it. A game is fetched once,
    then again while it is within `recheck_days` of today (the NBA corrects box scores for a few
    days). Each new or changed document is retained (content-addressed raw store, receipt per
-   fetch); an unchanged recheck keeps only its receipt, pruned after the window.
+   fetch); an unchanged recheck keeps only its receipt, pruned after the window. A document that
+   is absent or still empty is asked for again every run until it is published. One that cannot
+   be read is skipped, so it never holds back the other games; the run then publishes and fails.
 2. Rebuild. Every retained game is flattened into SportsDataverse's release-asset columns
    (`ingestion/hoopr_boxscores.py`) and written as `sportsdataverse_<year>/player_boxscores_*.csv`
    and `team_boxscores_*.csv`, where the existing importer reads them unchanged.
@@ -41,6 +43,7 @@ from courtlens.ingestion.hoopr_boxscores import (
     REPO,
     TEAM_COLUMNS,
     URL_PATTERN,
+    NotPublished,
     boxscore_url,
     final_games,
     flatten_game,
@@ -67,6 +70,9 @@ BUILDER = "season-refresh"
 INTERVAL_SECONDS = 1.0
 RECHECK_DAYS = 3
 KEEP_RELEASES = 2
+# A played game's smallest document is about 20 KB and an empty one under 1 KB: only retained
+# documents below this are opened to see whether they are empty.
+SMALL_DOCUMENT = 4_000
 
 
 def validate_raw_url(source: str, url: str, season: str) -> float:
@@ -138,13 +144,25 @@ def _game_dates(schedule: bytes) -> dict[str, date]:
 
 
 def _validate(family: str, body: bytes, game_id: str, end_year: int) -> None:
-    """Parse a document as its importer will; one that fails is never kept."""
+    """Parse a document as its importer will; one that fails or is still empty is never kept."""
     if family == "boxscoretraditionalv3":
         flatten_game(body, game_id, end_year)
     elif family == "playbyplayv3":
         playbyplay_rows(body, game_id)
-    else:
-        matchup_rows(body, game_id)
+    elif not matchup_rows(body, game_id):
+        raise NotPublished(f"{game_id}: matchups are empty")
+
+
+def _retained_empty(store: Path, sha: str, family: str, game_id: str, end_year: int) -> bool:
+    """Whether a retained document is an empty one kept before empties were recognized."""
+    path = store / sha[:2] / sha
+    if not path.exists() or path.stat().st_size > SMALL_DOCUMENT:
+        return False
+    try:
+        _validate(family, path.read_bytes(), game_id, end_year)
+    except NotPublished:
+        return True
+    return False
 
 
 def _index(store: Path, end_year: int) -> dict[str, dict[str, str]]:
@@ -181,8 +199,10 @@ def acquire_season(
 
     Each final game's box score, play-by-play and matchups are read pinned to one hoopR
     commit; `store` holds the content-addressed documents and `index.json`. A document not yet
-    published (404) is reported and retried next run; a refused host (403/429) ends the run
-    before anything is rewritten. Only the box scores and schedule feed the statistics release
+    published (404, or empty) is reported and retried next run. One that cannot be read is
+    `rejected`: any earlier copy stays, the other games go on, and it too is retried. A refused
+    host (403/429) ends the run before anything is rewritten. Only the box scores and schedule
+    feed the statistics release
     (`changed`); play-by-play and matchups feed the weekly impact run (`impact_changed`).
     """
     season = f"{end_year - 1}-{end_year % 100:02d}"
@@ -200,9 +220,15 @@ def acquire_season(
     fetched: dict[str, int] = dict.fromkeys(FAMILIES, 0)
     changed: dict[str, int] = dict.fromkeys(FAMILIES, 0)
     missing: dict[str, list[str]] = {family: [] for family in FAMILIES}
+    rejected: dict[str, str] = {}
     for game_id in finals:
         for family in FAMILIES:
-            if game_id in index[family] and dates.get(game_id, today) < recent:
+            held = index[family].get(game_id)
+            if (
+                held is not None
+                and dates.get(game_id, today) < recent
+                and not _retained_empty(store, held, family, game_id, end_year)
+            ):
                 continue
             url = boxscore_url(revision, end_year, game_id, family)
             receipt = fetcher.fetch(SOURCE, url, season)
@@ -214,7 +240,14 @@ def acquire_season(
                 missing[family].append(game_id)  # not published yet (404): retried next run
                 continue
             fetched[family] += 1
-            _validate(family, body, game_id, end_year)
+            try:
+                _validate(family, body, game_id, end_year)
+            except NotPublished:
+                missing[family].append(game_id)
+                continue
+            except (ValueError, KeyError, TypeError, AttributeError) as error:
+                rejected[f"{family}/{game_id}"] = str(error) or type(error).__name__
+                continue
             digest = hashlib.sha256(body).hexdigest()
             if index[family].get(game_id) != digest:
                 keep_body(fetcher, receipt, "application/json")
@@ -253,6 +286,7 @@ def acquire_season(
         "fetched": fetched,
         "new_or_corrected": changed,
         "not_yet_published": {f: ids for f, ids in missing.items() if ids},
+        "rejected": rejected,
         "rewrote": rewrote,
         "changed": bool(rewrote),
         "impact_changed": bool(changed["playbyplayv3"] or changed["boxscorematchupsv3"]),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from datetime import date
 from pathlib import Path
@@ -13,6 +14,7 @@ from sqlalchemy import select
 
 from courtlens.archive_models import ArchiveDataset
 from courtlens.ingestion.hoopr_boxscores import (
+    NotPublished,
     final_games,
     flatten_game,
     matchup_rows,
@@ -143,6 +145,130 @@ def test_acquisition_rebuilds_csvs_and_refetches_only_recent_games(
     requests.clear()
     run(date(2025, 11, 30))
     assert not any(r.endswith("0022500001.json") for r in requests)
+
+
+def _empty(family: str, game_id: str) -> bytes:
+    """hoopR's placeholder for a game whose data the NBA has not published yet."""
+    team = {"teamId": 1, "players": []}
+    content = {
+        "boxscoretraditionalv3": {
+            "boxScoreTraditional": {"gameId": game_id, "homeTeam": team, "awayTeam": team}
+        },
+        # As served for the 2026 Cup final from 2026-12-12.
+        "playbyplayv3": {"game": {"gameId": game_id, "videoAvailable": 0, "actions": []}},
+        "boxscorematchupsv3": {
+            "boxScoreMatchups": {"gameId": game_id, "homeTeam": team, "awayTeam": team}
+        },
+    }[family]
+    return json.dumps({"meta": {"version": 1}, **content}).encode()
+
+
+def test_an_empty_document_is_not_published_yet() -> None:
+    for family in season_refresh.FAMILIES:
+        with pytest.raises(NotPublished):
+            season_refresh._validate(family, _empty(family, "0062600001"), "0062600001", 2027)
+    with pytest.raises(ValueError, match="another game") as wrong:
+        playbyplay_rows(_empty("playbyplayv3", "0062600001"), "0022600001")
+    assert not isinstance(wrong.value, NotPublished)
+
+
+def test_one_games_bad_document_never_holds_back_the_others(session, tmp_path, monkeypatch) -> None:
+    """The 2026 Cup final's empty play-by-play stopped every newer game for eight days."""
+    monkeypatch.setattr("courtlens.services.source_acquisition.time.sleep", lambda _: None)
+    good, cup = "0022500001", "0062500001"
+    real = {
+        family: (FIXTURES / f"{family}-{good}.json").read_bytes()
+        for family in season_refresh.FAMILIES
+    }
+    served = {(family, good): body for family, body in real.items()}
+    served |= {
+        (family, cup): body.replace(good.encode(), cup.encode()) for family, body in real.items()
+    }
+    filled = served["playbyplayv3", cup]
+    served["playbyplayv3", cup] = _empty("playbyplayv3", cup)
+    served["boxscorematchupsv3", good] = _empty("boxscorematchupsv3", good)
+    schedule = _schedule([(good, 3, "2025-12-15"), (cup, 3, "2025-12-16")])
+    requests: list[tuple[str, str]] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(200, json=[{"sha": REVISION}])
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        if request.url.path.endswith("/2026.json"):
+            return httpx.Response(200, content=schedule)
+        family, _, name = request.url.path.split("/")[-3:]
+        requests.append((family, name.removesuffix(".json")))
+        return httpx.Response(200, content=served[requests[-1]])
+
+    raw, store = tmp_path / "raw", tmp_path / "store"
+
+    def run(today: date) -> dict:
+        requests.clear()
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            return season_refresh.acquire_season(session, raw, store, client, 2026, today)
+
+    first = run(date(2025, 12, 17))
+    assert first["games"]["boxscoretraditionalv3"] == 2 and first["changed"]
+    assert first["not_yet_published"] == {"playbyplayv3": [cup], "boxscorematchupsv3": [good]}
+    assert first["rejected"] == {}
+    # The Cup final's box score is in the statistics although its play-by-play is not out.
+    players = (raw / "sportsdataverse_2026" / "player_boxscores_2026.csv").open()
+    assert {row["game_id"] for row in csv.DictReader(players)} == {good, cup}
+
+    # An unreadable recheck keeps the earlier copy and is reported; the other games go on.
+    kept = season_refresh.season_documents(store, 2026, "boxscoretraditionalv3")
+    served["boxscoretraditionalv3", good] = b'{"boxScoreTraditional": {"gameId": "00225'
+    second = run(date(2025, 12, 18))
+    assert list(second["rejected"]) == [f"boxscoretraditionalv3/{good}"]
+    assert season_refresh.season_documents(store, 2026, "boxscoretraditionalv3") == kept
+
+    # Weeks later only what never arrived is asked for, and it is taken once it is there.
+    served["playbyplayv3", cup] = filled
+    late = run(date(2026, 1, 20))
+    assert requests == [("boxscorematchupsv3", good), ("playbyplayv3", cup)]
+    assert late["new_or_corrected"]["playbyplayv3"] == 1 and late["impact_changed"]
+    assert late["not_yet_published"] == {"boxscorematchupsv3": [good]}
+
+
+def test_an_empty_document_retained_earlier_is_asked_for_again(
+    session, tmp_path, monkeypatch
+) -> None:
+    """Early 2026-27 matchups were kept while still empty, then never read again."""
+    monkeypatch.setattr("courtlens.services.source_acquisition.time.sleep", lambda _: None)
+    good = "0022500001"
+    store, index = tmp_path / "store", {}
+    for family in season_refresh.FAMILIES:
+        body = (
+            _empty(family, good)
+            if family == "boxscorematchupsv3"
+            else (FIXTURES / f"{family}-{good}.json").read_bytes()
+        )
+        sha = hashlib.sha256(body).hexdigest()
+        (store / sha[:2]).mkdir(parents=True, exist_ok=True)
+        (store / sha[:2] / sha).write_bytes(body)
+        index[family] = {good: sha}
+    (store / "2026").mkdir()
+    (store / "2026" / "index.json").write_text(json.dumps(index))
+    requests: list[str] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "api.github.com":
+            return httpx.Response(200, json=[{"sha": REVISION}])
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        if request.url.path.endswith("/2026.json"):
+            return httpx.Response(200, content=_schedule([(good, 3, "2025-10-21")]))
+        requests.append(request.url.path.split("/")[-3])
+        return httpx.Response(200, content=(FIXTURES / f"{requests[-1]}-{good}.json").read_bytes())
+
+    for _ in range(2):
+        with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+            season_refresh.acquire_season(
+                session, tmp_path / "raw", store, client, 2026, date(2025, 12, 19)
+            )
+    # Once: the second run finds the filled copy.
+    assert requests == ["boxscorematchupsv3"]
 
 
 def _release(session, archive: ArchiveDataset, name: str, builder: str | None) -> WorkbenchDataset:

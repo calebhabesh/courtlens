@@ -277,6 +277,59 @@ def test_daily_refresh_seals_only_changed_ratings_and_serves_the_newest(
         assert current["as_of"] == "2025-05-18"
 
 
+REDIRECT = b'{"type":"redirect","location":"/"}'  # darko.app for a date it has no board for
+
+
+def _late_darko(published: date, asked: list[str]) -> httpx.Client:
+    """darko.app before the day's board is up: later dates redirect to the home page."""
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        asked.append(request.url.params["asof"])
+        late = date.fromisoformat(asked[-1]) > published
+        return httpx.Response(200, content=REDIRECT if late else FIXTURE.read_bytes())
+
+    return httpx.Client(transport=httpx.MockTransport(respond))
+
+
+def test_daily_refresh_takes_the_newest_board_when_todays_is_not_up(
+    session, tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr("courtlens.services.source_acquisition.time.sleep", lambda _: None)
+    monkeypatch.setattr(
+        darko, "resolve_workbench_context", lambda _session: type("C", (), {"dataset_id": "d"})()
+    )
+    out, raw = tmp_path / "out", tmp_path / "raw"
+    base = _bundle(out, "2025-05-01T00:00:00+00:00")
+    asked: list[str] = []
+    with _late_darko(date(2025, 5, 18), asked) as client:
+        path, result = darko.refresh_daily(session, raw, client, out, date(2025, 5, 20))
+    assert asked == ["2025-05-20", "2025-05-19", "2025-05-18"]
+    assert result["changed"] is True and result["as_of"] == "2025-05-18" and path != base
+    # Nothing in the window: the run fails and the sealed bundle keeps serving.
+    with (
+        _late_darko(date(2025, 5, 18), []) as client,
+        pytest.raises(ValueError, match="no board from 2025-05-22 to 2025-05-25"),
+    ):
+        darko.refresh_daily(session, raw, client, out, date(2025, 5, 25))
+    assert darko.newest_bundle(out) == path
+
+
+def test_daily_refresh_never_replaces_a_newer_board(session, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr("courtlens.services.source_acquisition.time.sleep", lambda _: None)
+    newer = {"season": "2024-25", "phase": "current", "as_of": "2025-05-19", "data_date": "x"}
+    newer |= {"players": {}, "raw_sha256": "b" * 64}
+    out = tmp_path / "out"
+    base = _bundle(out, "2025-05-19T14:00:00+00:00", newer)
+    with _late_darko(date(2025, 5, 18), []) as client:
+        path, result = darko.refresh_daily(
+            session, tmp_path / "raw", client, out, date(2025, 5, 20)
+        )
+    assert path == base and result["changed"] is False
+    assert json.loads((out / ".checked").read_text())["as_of"] == "2025-05-19"
+
+
 def test_prune_drops_only_superseded_bundles_and_aliases_their_pins(tmp_path: Path) -> None:
     from datetime import UTC, datetime
 
